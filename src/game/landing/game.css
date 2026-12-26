@@ -1,0 +1,53 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600&display=swap');
+.ios{--ink:#16261f;--gold:#d8b15a;--paper:#ede4cb;min-height:100vh;background:linear-gradient(#9db3b8,#d3d9d3 45%,#5d8589 45.2%,#2f545b);color:var(--ink);font:16px/1.6 Inter,sans-serif;overflow:hidden;position:relative}
+.ios h1,.ios h2{font-family:Cinzel,serif;margin:0;line-height:1.1}
+.ios button{font:600 15px Inter,sans-serif;background:var(--gold);color:var(--ink);border:1px solid #7d6125;border-radius:4px;padding:12px 26px;cursor:pointer;box-shadow:0 4px 0 #7d6125}
+.ios button:hover{filter:brightness(1.08)}.ios button:active{transform:translateY(3px);box-shadow:none}
+.ios button:disabled{filter:grayscale(1);opacity:.6;cursor:default}.ios :focus-visible{outline:3px solid #fff}
+.cloud{position:absolute;width:260px;height:54px;border-radius:50px;background:#eef1ef;filter:blur(8px);opacity:.75;animation:drift 70s linear infinite}
+@keyframes drift{from{transform:translateX(-300px)}to{transform:translateX(110vw)}}
+.story{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:16px;box-sizing:border-box;position:relative}
+.story img{height:58vh;max-width:90%;object-fit:contain;filter:drop-shadow(0 10px 8px #0006)}
+.talk{width:min(720px,100%);background:var(--paper);border:2px solid var(--gold);outline:4px solid var(--ink);border-radius:6px;padding:18px 22px;box-sizing:border-box}
+.talk h2{font-size:20px}.talk div{display:flex;gap:14px;justify-content:flex-end}
+.hud{max-width:1000px;margin:auto;padding:16px;position:relative}
+.hud h1{font-size:30px}
+.map{position:relative;margin:12px 0;border:8px solid var(--ink);outline:2px solid var(--gold);border-radius:10px;overflow:hidden;background:#3f6d74;box-shadow:0 20px 40px #0006}
+.map svg{display:block;width:100%}
+.pin{cursor:pointer}.pin circle{stroke:var(--ink);stroke-width:3}
+.wave{animation:sway 5s ease-in-out infinite alternate}@keyframes sway{to{transform:translateX(16px)}}
+.pulse{animation:pulse 1.6s ease-out infinite}@keyframes pulse{from{r:18px;opacity:1}to{r:38px;opacity:0}}
+@media(prefers-reduced-motion:reduce){.ios *{animation:none!important}}
+.land,.story,.hud{z-index:1}.land,.story{position:relative}.hud{max-width:min(1000px,115vh);min-width:min(100%,600px)}.hud .talk{width:100%}
+.hud{box-sizing:border-box;width:100%}
+
+.land{height:100vh;min-height:600px;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden}
+.vista{position:absolute;inset:0;width:100%;height:100%}
+.land header{position:relative;padding:5vh 16px 0;color:#fbf6e6}
+.ios .land h1{font-size:clamp(38px,8vw,96px);font-weight:800;letter-spacing:.05em;text-shadow:0 3px 0 #6d5522,0 8px 30px #0b1d1acc}
+.land header p{max-width:600px;margin:12px auto 20px;font-weight:600;text-shadow:0 1px 8px #0b1d1a}
+.ios .land button{font:800 18px Cinzel,serif;padding:15px 40px;box-shadow:0 5px 0 #7d6125,0 10px 30px #0007}
+.crew{position:relative;margin-top:auto;padding-bottom:2vh;display:flex;justify-content:center;align-items:flex-end;gap:clamp(2px,3vw,48px)}
+.crew figure{margin:0}
+.crew img{display:block;margin:auto;height:min(46vh,34vw);width:auto;filter:drop-shadow(0 8px 6px #0007);transition:transform .2s}
+.crew .lead img{height:min(49vh,36vw)}
+.crew img:hover{transform:translateY(-8px)}
+.crew figcaption{display:inline-block;margin-top:6px;padding:0 12px;background:#16261fd9;color:#f4e7c1;border-bottom:2px solid var(--gold);font:600 14px Cinzel,serif}
+
+.backdrop{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;object-position:center;filter:blur(4px)}
+.land{min-height:640px}
+.land header{padding-top:2vh}
+.ios .land h1{font-size:clamp(36px,6vw,68px)}
+.land header p{margin:6px auto 12px}
+.ios .land button{padding:11px 34px}
+.crew{padding-bottom:1.5vh;gap:clamp(8px,4vw,70px)}
+.crew img,.crew .lead img{height:min(64vh,42vw);filter:drop-shadow(0 0 2px #fff9) drop-shadow(0 10px 8px #000a) brightness(1.06)}
+.crew .lead img{height:min(66vh,43vw)}
+@media(orientation:portrait){.crew{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}.crew img,.crew .lead img{height:29vh;max-width:44vw;object-fit:contain}}
+
+.story{height:100vh;overflow:hidden}
+.story .actor{position:relative;height:66vh;margin-bottom:10px;animation:enter .5s ease-out;filter:drop-shadow(0 0 2px #fff9) drop-shadow(0 10px 10px #000b) brightness(1.08)}
+.story .talk{position:relative}
+.story .talk p{margin:8px 0 14px}
+@keyframes enter{from{opacity:0;transform:translateX(-40px)}}
+.story .backdrop{position:absolute;height:calc(100% + 24px);width:calc(100% + 24px);max-width:none;filter:blur(2px)}

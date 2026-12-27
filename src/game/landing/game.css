@@ -76,3 +76,59 @@ html,body,#root{margin:0;width:100%;max-width:none;padding:0}
 .exp h3{font:800 24px Cinzel,serif;margin:0}
 .exp aside button{margin:0 8px 10px 0}
 @media(max-width:820px){.exp{height:auto;min-height:100dvh}.body{grid-template-columns:1fr}.stage{container-type:normal;display:block}.chart{width:100%;container-type:inline-size}}
+
+
+.admin-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  padding: 20px;
+}
+
+.admin-box {
+  width: 100%;
+  max-width: 380px;
+  padding: 28px;
+  border-radius: 14px;
+  background: #17251f;
+  border: 1px solid #a58b55;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: white;
+}
+
+.admin-box h2 {
+  margin: 0;
+  text-align: center;
+}
+
+.admin-box p {
+  text-align: center;
+}
+
+.admin-box input {
+  padding: 12px;
+  border-radius: 7px;
+  border: 1px solid #777;
+  background: #fff;
+  color: #222;
+}
+
+.admin-box button {
+  padding: 11px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  background: #a58b55;
+  color: #111;
+  font-weight: bold;
+}
+
+.admin-error {
+  color: #ff7777;
+}

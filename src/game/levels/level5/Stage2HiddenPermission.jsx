@@ -1,281 +1,286 @@
 import { useState } from "react";
-import { DoorClosed, ShieldAlert, GitBranch } from "lucide-react";
+import { DoorClosed, ShieldAlert } from "lucide-react";
 import {
   STAGE2_DOORS,
-  STAGE2_GROUPS,
   STAGE2_POLICY,
+  STAGE2_REQUEST,
   STAGE2_RULES,
-  STAGE2_TARGET_DOOR,
 } from "./data.js";
 
-export default function Stage2HiddenPermission({ onSubmit, checking, feedback }) {
-  const [selectedGroup, setSelectedGroup] = useState("");
-
-  const handleFormSubmit = (e) => {
-    e.preventDefault();
-    if (!selectedGroup || checking) return;
-    onSubmit(selectedGroup);
-  };
-
+export function Stage2GroupMapWindow() {
   return (
-    <div className="l5-stage">
-      <div className="l5-stage-intro">
-        <span className="l5-eyebrow">Stage 2 of 3</span>
-        <h3>Hidden Permission</h3>
-        <p>
-          You need to open the <strong>{STAGE2_TARGET_DOOR}</strong> using account{" "}
-          <span className="l5-inline-code">hwalsh</span>. Inspect the group hierarchy,
-          door list, and rules, then select the group that grants entry.
-        </p>
+    <div className="l5-win-body">
+      <div className="l5-request-strip">
+        <span>REQUEST:</span>
+        <strong>
+          {STAGE2_REQUEST.doorName} ({STAGE2_REQUEST.doorCode})
+        </strong>
+        <span>·</span>
+        <strong>{STAGE2_REQUEST.date}</strong>
+        <span>·</span>
+        <strong>{STAGE2_REQUEST.time}</strong>
       </div>
 
-      <div className="l5-policy-banner" role="note">
-        <ShieldAlert size={18} aria-hidden="true" />
-        <div>
-          <strong>Precedence Policy:</strong> {STAGE2_POLICY}
-        </div>
-      </div>
-
-      <div className="l5-stage2-grid">
-        <section className="l5-terminal-card" aria-labelledby="l5-graph-heading">
-          <div className="l5-card-head l5-terminal-head">
-            <div>
-              <h4 id="l5-graph-heading">
-                <GitBranch size={15} aria-hidden="true" /> Group Membership Map
-              </h4>
-              <span className="l5-card-sub">
-                Arrows show membership from account → direct group → parent group
-              </span>
-            </div>
-          </div>
-
-          <div className="l5-graph-wrap">
-            <svg
-              viewBox="0 0 640 270"
-              className="l5-graph-svg"
-              role="img"
-              aria-label="Group membership hierarchy for hwalsh"
+      <div className="l5-graph-wrap">
+        <svg
+          viewBox="0 0 760 320"
+          className="l5-graph-svg"
+          role="img"
+          aria-label="Group hierarchy for hwalsh"
+        >
+          <defs>
+            <marker
+              id="l5-arr2"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="6"
+              markerHeight="6"
+              orient="auto-start-reverse"
             >
-              <defs>
-                <marker
-                  id="l5-arrow"
-                  viewBox="0 0 10 10"
-                  refX="9"
-                  refY="5"
-                  markerWidth="6"
-                  markerHeight="6"
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b49a55" />
-                </marker>
-              </defs>
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#d8b15a" />
+            </marker>
+          </defs>
 
-              {/* Edges: hwalsh -> direct groups (1 step) */}
-              <path d="M 140 135 L 228 55" className="l5-edge" markerEnd="url(#l5-arrow)" />
-              <path d="M 140 135 L 228 135" className="l5-edge" markerEnd="url(#l5-arrow)" />
-              <path d="M 140 135 L 228 215" className="l5-edge" markerEnd="url(#l5-arrow)" />
+          {/* hwalsh -> 4 direct groups (dist 1) */}
+          <path d="M 128 160 L 186 48" className="l5-edge" markerEnd="url(#l5-arr2)" />
+          <path d="M 128 160 L 186 122" className="l5-edge" markerEnd="url(#l5-arr2)" />
+          <path d="M 128 160 L 186 198" className="l5-edge" markerEnd="url(#l5-arr2)" />
+          <path d="M 128 160 L 186 272" className="l5-edge" markerEnd="url(#l5-arr2)" />
 
-              {/* Edges: direct groups -> parent groups (2 steps) */}
-              <path d="M 390 55 L 456 55" className="l5-edge" markerEnd="url(#l5-arrow)" />
-              <path d="M 390 135 L 456 135" className="l5-edge" markerEnd="url(#l5-arrow)" />
+          {/* direct -> parents (dist 2) */}
+          <path d="M 352 48 L 404 48" className="l5-edge" markerEnd="url(#l5-arr2)" />
+          <path d="M 352 122 L 404 122" className="l5-edge" markerEnd="url(#l5-arr2)" />
+          <path d="M 352 272 L 404 272" className="l5-edge" markerEnd="url(#l5-arr2)" />
 
-              {/* Step distance captions */}
-              <text x="176" y="254" className="l5-graph-caption" textAnchor="middle">
-                Account
-              </text>
-              <text x="310" y="254" className="l5-graph-caption" textAnchor="middle">
-                Direct groups (1 step)
-              </text>
-              <text x="540" y="254" className="l5-graph-caption" textAnchor="middle">
-                Parent groups (2 steps)
-              </text>
+          {/* Facility Staff -> All Staff (dist 3) */}
+          <path d="M 564 48 L 610 48" className="l5-edge" markerEnd="url(#l5-arr2)" />
 
-              {/* Account Node */}
-              <g className="l5-node l5-node-account">
-                <rect x="20" y="109" width="120" height="52" rx="8" />
-                <text x="80" y="132" textAnchor="middle" className="l5-node-title">
-                  hwalsh
-                </text>
-                <text x="80" y="149" textAnchor="middle" className="l5-node-sub">
-                  Account
-                </text>
-              </g>
+          {/* Distance markers */}
+          <text x="72" y="308" textAnchor="middle" className="l5-graph-cap">
+            Distance 0
+          </text>
+          <text x="270" y="308" textAnchor="middle" className="l5-graph-cap">
+            Distance 1 (direct)
+          </text>
+          <text x="485" y="308" textAnchor="middle" className="l5-graph-cap">
+            Distance 2 (parent)
+          </text>
+          <text x="678" y="308" textAnchor="middle" className="l5-graph-cap">
+            Distance 3
+          </text>
 
-              {/* Direct group nodes */}
-              <g
-                className={`l5-node${
-                  selectedGroup === "Maintenance" ? " is-selected" : ""
-                }`}
-                onClick={() => setSelectedGroup("Maintenance")}
-              >
-                <rect x="230" y="29" width="160" height="52" rx="8" />
-                <text x="310" y="52" textAnchor="middle" className="l5-node-title">
-                  Maintenance
-                </text>
-                <text x="310" y="69" textAnchor="middle" className="l5-node-sub">
-                  Direct member
-                </text>
-              </g>
+          {/* Account */}
+          <g className="l5-node is-account">
+            <rect x="16" y="135" width="112" height="50" rx="6" />
+            <text x="72" y="158" textAnchor="middle" className="l5-node-t">
+              hwalsh
+            </text>
+            <text x="72" y="174" textAnchor="middle" className="l5-node-s">
+              Account
+            </text>
+          </g>
 
-              <g
-                className={`l5-node${
-                  selectedGroup === "Night Response" ? " is-selected" : ""
-                }`}
-                onClick={() => setSelectedGroup("Night Response")}
-              >
-                <rect x="230" y="109" width="160" height="52" rx="8" />
-                <text x="310" y="132" textAnchor="middle" className="l5-node-title">
-                  Night Response
-                </text>
-                <text x="310" y="149" textAnchor="middle" className="l5-node-sub">
-                  Direct member
-                </text>
-              </g>
+          {/* Distance 1 */}
+          <g className="l5-node">
+            <rect x="190" y="24" width="162" height="48" rx="6" />
+            <text x="271" y="46" textAnchor="middle" className="l5-node-t">
+              Maintenance
+            </text>
+            <text x="271" y="61" textAnchor="middle" className="l5-node-s">
+              Direct member
+            </text>
+          </g>
+          <g className="l5-node">
+            <rect x="190" y="98" width="162" height="48" rx="6" />
+            <text x="271" y="120" textAnchor="middle" className="l5-node-t">
+              Night Response
+            </text>
+            <text x="271" y="135" textAnchor="middle" className="l5-node-s">
+              Direct member
+            </text>
+          </g>
+          <g className="l5-node">
+            <rect x="190" y="174" width="162" height="48" rx="6" />
+            <text x="271" y="196" textAnchor="middle" className="l5-node-t">
+              Archive Support
+            </text>
+            <text x="271" y="211" textAnchor="middle" className="l5-node-s">
+              Direct member
+            </text>
+          </g>
+          <g className="l5-node">
+            <rect x="190" y="248" width="162" height="48" rx="6" />
+            <text x="271" y="270" textAnchor="middle" className="l5-node-t">
+              Legacy Backup
+            </text>
+            <text x="271" y="285" textAnchor="middle" className="l5-node-s">
+              Direct member
+            </text>
+          </g>
 
-              <g
-                className={`l5-node${
-                  selectedGroup === "Legacy Backup" ? " is-selected" : ""
-                }`}
-                onClick={() => setSelectedGroup("Legacy Backup")}
-              >
-                <rect x="230" y="189" width="160" height="52" rx="8" />
-                <text x="310" y="212" textAnchor="middle" className="l5-node-title">
-                  Legacy Backup
-                </text>
-                <text x="310" y="229" textAnchor="middle" className="l5-node-sub">
-                  Direct member
-                </text>
-              </g>
+          {/* Distance 2 */}
+          <g className="l5-node">
+            <rect x="408" y="24" width="156" height="48" rx="6" />
+            <text x="486" y="46" textAnchor="middle" className="l5-node-t">
+              Facility Staff
+            </text>
+            <text x="486" y="61" textAnchor="middle" className="l5-node-s">
+              Parent of Maintenance
+            </text>
+          </g>
+          <g className="l5-node">
+            <rect x="408" y="98" width="156" height="48" rx="6" />
+            <text x="486" y="120" textAnchor="middle" className="l5-node-t">
+              Emergency Team
+            </text>
+            <text x="486" y="135" textAnchor="middle" className="l5-node-s">
+              Parent of Night Resp.
+            </text>
+          </g>
+          <g className="l5-node">
+            <rect x="408" y="248" width="156" height="48" rx="6" />
+            <text x="486" y="270" textAnchor="middle" className="l5-node-t">
+              Old Systems
+            </text>
+            <text x="486" y="285" textAnchor="middle" className="l5-node-s">
+              Parent of Legacy Bkp.
+            </text>
+          </g>
 
-              {/* Parent group nodes */}
-              <g
-                className={`l5-node${
-                  selectedGroup === "Facility Staff" ? " is-selected" : ""
-                }`}
-                onClick={() => setSelectedGroup("Facility Staff")}
-              >
-                <rect x="460" y="29" width="160" height="52" rx="8" />
-                <text x="540" y="52" textAnchor="middle" className="l5-node-title">
-                  Facility Staff
-                </text>
-                <text x="540" y="69" textAnchor="middle" className="l5-node-sub">
-                  Contains Maintenance
-                </text>
-              </g>
+          {/* Distance 3 */}
+          <g className="l5-node">
+            <rect x="614" y="24" width="130" height="48" rx="6" />
+            <text x="679" y="46" textAnchor="middle" className="l5-node-t">
+              All Staff
+            </text>
+            <text x="679" y="61" textAnchor="middle" className="l5-node-s">
+              Parent of Facility
+            </text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  );
+}
 
-              <g
-                className={`l5-node${
-                  selectedGroup === "Emergency Team" ? " is-selected" : ""
-                }`}
-                onClick={() => setSelectedGroup("Emergency Team")}
-              >
-                <rect x="460" y="109" width="160" height="52" rx="8" />
-                <text x="540" y="132" textAnchor="middle" className="l5-node-title">
-                  Emergency Team
-                </text>
-                <text x="540" y="149" textAnchor="middle" className="l5-node-sub">
-                  Contains Night Response
-                </text>
-              </g>
-            </svg>
-          </div>
-        </section>
-
-        <div className="l5-stage2-side">
-          <section className="l5-dossier-card" aria-labelledby="l5-doors-heading">
-            <div className="l5-card-head">
-              <h4 id="l5-doors-heading">
-                <DoorClosed size={15} aria-hidden="true" /> Door Directory
-              </h4>
-            </div>
-            <ul className="l5-door-list">
-              {STAGE2_DOORS.map((door) => (
-                <li
-                  key={door.code}
-                  className={`l5-door-item${
-                    door.name === STAGE2_TARGET_DOOR ? " is-target" : ""
-                  }`}
-                >
-                  <div>
-                    <strong>{door.name}</strong>
-                    <div className="l5-detail-text">{door.note}</div>
-                  </div>
-                  <span className="l5-door-code">{door.code}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section className="l5-dossier-card" aria-labelledby="l5-rules-heading">
-            <div className="l5-card-head">
-              <h4 id="l5-rules-heading">Access Rules</h4>
-            </div>
-            <table className="l5-table">
-              <thead>
-                <tr>
-                  <th>Group</th>
-                  <th>Effect</th>
-                  <th>Door</th>
-                </tr>
-              </thead>
-              <tbody>
-                {STAGE2_RULES.map((rule) => (
-                  <tr key={`${rule.group}-${rule.doorCode}`}>
-                    <td className="l5-bold">{rule.group}</td>
-                    <td>
-                      <span
-                        className={`l5-result l5-result-${rule.effect.toLowerCase()}`}
-                      >
-                        {rule.effect}
-                      </span>
-                    </td>
-                    <td className="l5-mono l5-bold">{rule.doorCode}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-        </div>
+export function Stage2RulesWindow() {
+  return (
+    <div className="l5-win-body">
+      <div className="l5-request-strip">
+        <span>REQUEST:</span>
+        <strong>
+          {STAGE2_REQUEST.doorName} ({STAGE2_REQUEST.doorCode})
+        </strong>
+        <span>·</span>
+        <strong>{STAGE2_REQUEST.date}</strong>
+        <span>·</span>
+        <strong>{STAGE2_REQUEST.time}</strong>
       </div>
 
-      <form className="l5-answer-bar" onSubmit={handleFormSubmit}>
-        <div className="l5-answer-label">
-          Which group grants entry to {STAGE2_TARGET_DOOR}?
-        </div>
-        <div className="l5-group-choices" role="radiogroup" aria-label="Select granting group">
-          {STAGE2_GROUPS.map((group) => {
-            const active = selectedGroup === group.name;
-            return (
-              <button
-                key={group.name}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                className={`l5-choice-card${active ? " is-selected" : ""}`}
-                onClick={() => setSelectedGroup(group.name)}
-                disabled={checking}
-              >
-                <span className="l5-choice-name">{group.name}</span>
-                <span className="l5-choice-meta">{group.membership}</span>
-              </button>
-            );
-          })}
-        </div>
-        <div className="l5-answer-controls l5-answer-controls-end">
-          <button
-            type="submit"
-            className="l5-btn l5-btn-primary"
-            disabled={!selectedGroup || checking}
+      <div className="l5-policy-box" role="note">
+        <ShieldAlert size={16} aria-hidden="true" />
+        <span>
+          <strong>POLICY:</strong> {STAGE2_POLICY}
+        </span>
+      </div>
+
+      <div className="l5-door-strip">
+        {STAGE2_DOORS.map((door) => (
+          <div
+            key={door.code}
+            className={`l5-door-chip${
+              door.code === STAGE2_REQUEST.doorCode ? " is-target" : ""
+            }`}
           >
-            {checking ? "Verifying..." : "Verify Group"}
-          </button>
-        </div>
-        {feedback && (
-          <p className={`l5-feedback is-${feedback.type}`} role="status" aria-live="polite">
-            {feedback.message}
-          </p>
-        )}
-      </form>
+            <DoorClosed size={14} aria-hidden="true" />
+            <strong>{door.name}</strong>
+            <span className="l5-code">{door.code}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="l5-table-wrap">
+        <table className="l5-term-table">
+          <thead>
+            <tr>
+              <th>Group</th>
+              <th>Effect</th>
+              <th>Door</th>
+              <th>When Active</th>
+            </tr>
+          </thead>
+          <tbody>
+            {STAGE2_RULES.map((rule) => (
+              <tr key={`${rule.group}-${rule.doorCode}`}>
+                <td className="l5-bold">{rule.group}</td>
+                <td>
+                  <span
+                    className={`l5-res l5-res-${rule.effect.toLowerCase()}`}
+                  >
+                    {rule.effect}
+                  </span>
+                </td>
+                <td className="l5-accent l5-bold">{rule.doorCode}</td>
+                <td>{rule.active}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
+  );
+}
+
+export function Stage2KeypadWindow({ onSubmit, checking, feedback }) {
+  const [answer, setAnswer] = useState("");
+  const submit = (e) => {
+    e.preventDefault();
+    if (!answer.trim() || checking) return;
+    onSubmit(answer);
+  };
+  return (
+    <form className="l5-win-body l5-keypad-form" onSubmit={submit}>
+      <div className="l5-request-strip">
+        <span>REQUEST:</span>
+        <strong>
+          {STAGE2_REQUEST.doorName} ({STAGE2_REQUEST.doorCode}) ·{" "}
+          {STAGE2_REQUEST.date} · {STAGE2_REQUEST.time}
+        </strong>
+      </div>
+      <p className="l5-win-lead">
+        Eliminate rules that are expired, off-hours, or for another door. Type
+        the exact name of the deciding group.
+      </p>
+      <label htmlFor="l5-s2-key" className="l5-field-label">
+        DECIDING GROUP NAME
+      </label>
+      <div className="l5-key-row">
+        <input
+          id="l5-s2-key"
+          type="text"
+          className="l5-term-input"
+          value={answer}
+          onChange={(e) => setAnswer(e.target.value)}
+          placeholder="> type group name"
+          autoComplete="off"
+          spellCheck="false"
+          autoFocus
+          disabled={checking}
+        />
+        <button
+          type="submit"
+          className="l5-btn l5-btn-primary"
+          disabled={!answer.trim() || checking}
+        >
+          {checking ? "EVALUATING..." : "SUBMIT"}
+        </button>
+      </div>
+      {feedback && (
+        <p className={`l5-feedback is-${feedback.type}`} role="status">
+          {feedback.message}
+        </p>
+      )}
+    </form>
   );
 }

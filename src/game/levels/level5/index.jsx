@@ -1,13 +1,21 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
-  CheckCircle2,
+  CalendarClock,
   ChevronRight,
+  Clock,
+  FileSpreadsheet,
+  FolderOpen,
+  KeyRound,
   Lightbulb,
   Lock,
+  Monitor,
+  Network,
   RotateCcw,
   ShieldCheck,
+  Users,
+  X,
 } from "lucide-react";
 import arthurPortrait from "../../landing/assets/arthur.png";
 import ethanPortrait from "../../landing/assets/ethan.png";
@@ -16,15 +24,39 @@ import {
   ANSWER_HASHES,
   LEVEL5_ID,
   MAX_ALERT_BARS,
+  STAGE3_CLOCK_LABEL,
   STAGE_META,
   getClosingDialogue,
   getIntroDialogue,
 } from "./data.js";
 import { verifyAnswerHash } from "./crypto.js";
-import Stage1ForgottenAccount from "./Stage1ForgottenAccount.jsx";
-import Stage2HiddenPermission from "./Stage2HiddenPermission.jsx";
-import Stage3ClockDrift from "./Stage3ClockDrift.jsx";
+import TypingText from "./TypingText.jsx";
+import {
+  Stage1KeypadWindow,
+  Stage1LogWindow,
+  Stage1RosterWindow,
+  Stage1TicketsWindow,
+  Stage1WindowsWindow,
+} from "./Stage1ForgottenAccount.jsx";
+import {
+  Stage2GroupMapWindow,
+  Stage2KeypadWindow,
+  Stage2RulesWindow,
+} from "./Stage2HiddenPermission.jsx";
+import {
+  Stage3ClockWindow,
+  Stage3KeypadWindow,
+  Stage3SyncLogWindow,
+  Stage3TokenSheetsWindow,
+} from "./Stage3ClockDrift.jsx";
 import "./Level5.css";
+
+const BG_GLOB = import.meta.glob("./background.jpg", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+const LEVEL5_BG_URL = Object.values(BG_GLOB)[0] || null;
 
 const PORTRAITS = {
   Arthur: arthurPortrait,
@@ -32,24 +64,52 @@ const PORTRAITS = {
   Lara: laraPortrait,
 };
 
-const STAGE_COMPONENTS = [
-  Stage1ForgottenAccount,
-  Stage2HiddenPermission,
-  Stage3ClockDrift,
-];
-
 function Portrait({ name }) {
   const src = PORTRAITS[name];
-  if (src) {
-    return <img src={src} alt={name} className="l5-actor-img" />;
-  }
-  const initial = (name || "?").trim().charAt(0).toUpperCase();
+  if (src) return <img src={src} alt={name} className="l5-actor-img" />;
   return (
     <div className="l5-actor-fallback" aria-label={name}>
-      <span>{initial}</span>
+      <span>{(name || "?").trim().charAt(0).toUpperCase()}</span>
     </div>
   );
 }
+
+const SCENE_OBJECTS_BY_STAGE = [
+  [
+    { id: "s1-log", label: "Access Terminal", sub: "30-line sign-in log", icon: Monitor, x: 24, y: 54 },
+    { id: "s1-windows", label: "Schedule Board", sub: "Maintenance windows", icon: CalendarClock, x: 52, y: 31 },
+    { id: "s1-tickets", label: "Ticket Cabinet", sub: "Restore tickets", icon: FolderOpen, x: 76, y: 58 },
+    { id: "s1-roster", label: "Staff Clipboard", sub: "Accounts & rules", icon: Users, x: 16, y: 74 },
+    { id: "s1-keypad", label: "Security Keypad", sub: "Enter breached account", icon: KeyRound, x: 50, y: 72, isPrimary: true },
+  ],
+  [
+    { id: "s2-map", label: "Group Terminal", sub: "Hierarchy map", icon: Network, x: 28, y: 52 },
+    { id: "s2-rules", label: "Policy Cabinet", sub: "8 access rules & doors", icon: FileSpreadsheet, x: 72, y: 50 },
+    { id: "s2-keypad", label: "Gate Keypad", sub: "Type deciding group", icon: KeyRound, x: 50, y: 74, isPrimary: true },
+  ],
+  [
+    { id: "s3-clock", label: "Locked Clock", sub: STAGE3_CLOCK_LABEL, icon: Clock, x: 50, y: 28 },
+    { id: "s3-sync", label: "Sync Terminal", sub: "Event & time server log", icon: Monitor, x: 25, y: 56 },
+    { id: "s3-sheets", label: "Token Cabinet", sub: "3 printed code sheets", icon: FolderOpen, x: 75, y: 56 },
+    { id: "s3-keypad", label: "Gate Keypad", sub: "Enter server-time token", icon: KeyRound, x: 50, y: 76, isPrimary: true },
+  ],
+];
+
+const WINDOW_TITLES = {
+  "s1-log": "TERMINAL // ACCESS_LOG (30 LINES)",
+  "s1-windows": "SCHEDULE // MAINTENANCE_WINDOWS",
+  "s1-tickets": "CABINET // RESTORE_TICKETS",
+  "s1-roster": "ROSTER // ACCOUNTS_&_POLICY",
+  "s1-keypad": "KEYPAD // STAGE_1_BREACH_ACCOUNT",
+  "s2-map": "TERMINAL // GROUP_HIERARCHY",
+  "s2-rules": "CABINET // ACCESS_RULES_&_DOORS",
+  "s2-keypad": "KEYPAD // STAGE_2_DECIDING_GROUP",
+  "s3-clock": "HARDWARE // LOCKED_PANEL_CLOCK",
+  "s3-sync": "TERMINAL // SYNC_&_EVENT_LOG",
+  "s3-sheets": "CABINET // TOKEN_SHEETS",
+  "s3-keypad": "KEYPAD // STAGE_3_TOKEN_ENTRY",
+  hints: "FIELD_HINTS // DECRYPTION_NOTES",
+};
 
 export default function Level5({ game, onComplete, onExit }) {
   const heroName = game?.hero?.trim() || "Explorer";
@@ -63,68 +123,73 @@ export default function Level5({ game, onComplete, onExit }) {
   const [completedStages, setCompletedStages] = useState([]);
   const [stageResetCount, setStageResetCount] = useState(0);
 
+  const [openWindow, setOpenWindow] = useState(null);
   const [wrongAttempts, setWrongAttempts] = useState(0);
   const [revealedHints, setRevealedHints] = useState([]);
-  const [stageSolved, setStageSolved] = useState(false);
   const [lockedOut, setLockedOut] = useState(false);
   const [checking, setChecking] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
-  const currentStage = STAGE_META[stageIndex];
-  const StageComponent = STAGE_COMPONENTS[stageIndex];
+  const [shakeTick, setShakeTick] = useState(0);
+  const [grantedVisible, setGrantedVisible] = useState(false);
 
-  const resetCurrentStageState = () => {
+  const currentStage = STAGE_META[stageIndex];
+  const sceneObjects = SCENE_OBJECTS_BY_STAGE[stageIndex];
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape" && openWindow && !grantedVisible) {
+        setOpenWindow(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [openWindow, grantedVisible]);
+
+  const resetStageState = () => {
     setWrongAttempts(0);
     setRevealedHints([]);
-    setFeedback(null);
     setLockedOut(false);
-    setStageSolved(false);
+    setFeedback(null);
+    setOpenWindow(null);
     setStageResetCount((c) => c + 1);
   };
 
-  const handleRestartAfterLockout = () => {
-    resetCurrentStageState();
+  const triggerShake = () => {
+    setShakeTick((t) => t + 1);
   };
 
   const handleVerifyAnswer = async (rawValue) => {
-    if (checking || lockedOut || stageSolved) return;
+    if (checking || lockedOut || grantedVisible) return;
     setChecking(true);
     setFeedback(null);
 
     try {
-      const expectedHash = ANSWER_HASHES[currentStage.key];
-      const isCorrect = await verifyAnswerHash(rawValue, expectedHash);
-
-      if (isCorrect) {
-        setStageSolved(true);
+      const ok = await verifyAnswerHash(rawValue, ANSWER_HASHES[currentStage.key]);
+      if (ok) {
         setCompletedStages((prev) =>
           prev.includes(stageIndex) ? prev : [...prev, stageIndex]
         );
-        setFeedback({
-          type: "success",
-          message:
-            stageIndex < STAGE_META.length - 1
-              ? "Verified. Access layer cleared — proceed when ready."
-              : "Final code accepted. The Inner Gate unlocks.",
-        });
+        setOpenWindow(null);
+        setGrantedVisible(true);
       } else {
+        triggerShake();
         const nextWrong = wrongAttempts + 1;
         setWrongAttempts(nextWrong);
         if (nextWrong >= MAX_ALERT_BARS) {
+          setOpenWindow(null);
           setLockedOut(true);
           setFeedback({
             type: "error",
-            message:
-              "Alert limit reached (3/3). Panel reset triggered — only this stage will restart.",
+            message: "Alert threshold reached (3/3). Current stage reset.",
           });
         } else {
-          const remaining = MAX_ALERT_BARS - nextWrong;
-          const unlockedHintNum = nextWrong + 1;
+          const left = MAX_ALERT_BARS - nextWrong;
           setFeedback({
             type: "error",
-            message: `Access denied. Alert bar added (${nextWrong}/${MAX_ALERT_BARS}). Hint ${unlockedHintNum} is now unlocked. ${remaining} attempt${
-              remaining === 1 ? "" : "s"
-            } left before this stage restarts.`,
+            message: `ACCESS DENIED. Alert ${nextWrong}/${MAX_ALERT_BARS}. Hint ${
+              nextWrong + 1
+            } unlocked. ${left} attempt${left === 1 ? "" : "s"} left.`,
           });
         }
       }
@@ -133,28 +198,27 @@ export default function Level5({ game, onComplete, onExit }) {
     }
   };
 
-  const handleNextStage = () => {
+  const handleProceedAfterGranted = () => {
+    setGrantedVisible(false);
     if (stageIndex < STAGE_META.length - 1) {
-      setStageIndex((idx) => idx + 1);
-      resetCurrentStageState();
+      setStageIndex((i) => i + 1);
+      resetStageState();
     } else {
       setLineIndex(0);
       setPhase("closing");
     }
   };
 
-  const handleRevealHint = (hintIdx) => {
-    if (hintIdx > wrongAttempts) return;
-    setRevealedHints((prev) =>
-      prev.includes(hintIdx) ? prev : [...prev, hintIdx]
-    );
+  const handleRevealHint = (idx) => {
+    if (idx > wrongAttempts) return;
+    setRevealedHints((prev) => (prev.includes(idx) ? prev : [...prev, idx]));
   };
 
-  const activeDialogueLines = phase === "closing" ? closingLines : introLines;
-  const activeLine = activeDialogueLines[Math.min(lineIndex, activeDialogueLines.length - 1)];
+  const activeDialogue = phase === "closing" ? closingLines : introLines;
+  const activeLine = activeDialogue[Math.min(lineIndex, activeDialogue.length - 1)];
 
-  const handleDialogueContinue = () => {
-    if (lineIndex < activeDialogueLines.length - 1) {
+  const handleDialogueNext = () => {
+    if (lineIndex < activeDialogue.length - 1) {
       setLineIndex((i) => i + 1);
     } else if (phase === "intro") {
       setPhase("play");
@@ -163,254 +227,396 @@ export default function Level5({ game, onComplete, onExit }) {
     }
   };
 
+  const unlockedHintCount = Math.min(3, wrongAttempts + 1);
+
   return (
-    <div className="l5-root">
-      <header className="l5-topbar">
-        <div className="l5-brand">
+    <div
+      key={`root-shake-${shakeTick}`}
+      className={`l5-root${shakeTick > 0 ? " is-shaking" : ""}`}
+    >
+      {/* Full-screen blurred background */}
+      <div className="l5-bg-layer" aria-hidden="true">
+        {LEVEL5_BG_URL ? (
+          <img src={LEVEL5_BG_URL} alt="" className="l5-bg-img" />
+        ) : (
+          <svg
+            viewBox="0 0 1200 720"
+            preserveAspectRatio="xMidYMid slice"
+            className="l5-bg-fallback"
+          >
+            <defs>
+              <radialGradient id="l5-lamp" cx="50%" cy="22%" r="60%">
+                <stop offset="0%" stopColor="#354d42" stopOpacity="0.6" />
+                <stop offset="100%" stopColor="#0b110f" stopOpacity="1" />
+              </radialGradient>
+            </defs>
+            <rect width="1200" height="720" fill="url(#l5-lamp)" />
+            <rect x="430" y="95" width="340" height="515" fill="#141e1a" stroke="#2d3e37" strokeWidth="6" />
+            <rect x="458" y="122" width="284" height="488" fill="#0d1412" stroke="#23312b" strokeWidth="3" />
+            <line x1="600" y1="122" x2="600" y2="610" stroke="#1e2a25" strokeWidth="3" />
+            <rect x="90" y="340" width="270" height="220" fill="#141d1a" stroke="#2a3a33" strokeWidth="3" />
+            <rect x="835" y="290" width="270" height="280" fill="#141d1a" stroke="#2a3a33" strokeWidth="3" />
+            <line x1="0" y1="610" x2="1200" y2="610" stroke="#26362f" strokeWidth="4" />
+          </svg>
+        )}
+        <div className="l5-bg-overlay" />
+        <div className="l5-scanlines" />
+      </div>
+
+      {/* Top HUD */}
+      <header className="l5-hud">
+        <div className="l5-hud-left">
           <button
             type="button"
-            className="l5-btn l5-btn-ghost"
+            className="l5-hud-btn"
             onClick={() => onExit?.()}
           >
-            <ArrowLeft size={16} aria-hidden="true" />
-            <span>Back to Map</span>
+            <ArrowLeft size={15} aria-hidden="true" />
+            <span>MAP</span>
           </button>
-          <div className="l5-title-group">
-            <span className="l5-level-tag">Level 5</span>
-            <h1>Ghost Access</h1>
+          <div className="l5-hud-title">
+            <span className="l5-hud-tag">LEVEL 05</span>
+            <h1>GHOST ACCESS</h1>
           </div>
         </div>
 
-        {phase === "play" && (
-          <div className="l5-alert-widget" role="status" aria-live="polite">
-            <div className="l5-alert-label">
-              <AlertTriangle
-                size={15}
-                aria-hidden="true"
-                className={wrongAttempts > 0 ? "l5-alert-icon-active" : ""}
-              />
-              <span>Alert</span>
-              <strong>
-                {wrongAttempts}/{MAX_ALERT_BARS}
-              </strong>
-            </div>
-            <div className="l5-alert-bars" aria-hidden="true">
+        <div className="l5-stage-lights" aria-label="Stage progress lights">
+          {STAGE_META.map((s, idx) => {
+            const done = completedStages.includes(idx);
+            const active = phase === "play" && idx === stageIndex;
+            return (
+              <div
+                key={s.key}
+                className={`l5-light-item${active ? " is-active" : ""}${
+                  done ? " is-done" : ""
+                }`}
+                title={`Stage ${s.id}: ${s.title}`}
+              >
+                <span className="l5-led" />
+                <span className="l5-light-label">S{s.id}</span>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="l5-hud-right">
+          <div className="l5-alert-hud" role="status" aria-live="polite">
+            <AlertTriangle
+              size={14}
+              aria-hidden="true"
+              className={wrongAttempts > 0 ? "l5-alert-hot" : ""}
+            />
+            <span>ALERT</span>
+            <div className="l5-alert-bars" aria-label={`Alert ${wrongAttempts} of ${MAX_ALERT_BARS}`}>
               {Array.from({ length: MAX_ALERT_BARS }).map((_, idx) => (
                 <span
                   key={idx}
-                  className={`l5-alert-bar${
-                    idx < wrongAttempts
-                      ? ` is-lit is-level-${wrongAttempts}`
-                      : ""
+                  className={`l5-bar${
+                    idx < wrongAttempts ? ` is-lit is-l${wrongAttempts}` : ""
                   }`}
                 />
               ))}
             </div>
           </div>
-        )}
+
+          {phase === "play" && (
+            <button
+              type="button"
+              className={`l5-hud-btn l5-hint-trigger${
+                openWindow === "hints" ? " is-open" : ""
+              }`}
+              onClick={() =>
+                setOpenWindow((prev) => (prev === "hints" ? null : "hints"))
+              }
+            >
+              <Lightbulb size={15} aria-hidden="true" />
+              <span>HINTS ({unlockedHintCount}/3)</span>
+            </button>
+          )}
+        </div>
       </header>
 
+      {/* Story intro / closing */}
       {phase === "intro" || phase === "closing" ? (
-        <main className="l5-story-screen">
-          <div className="l5-threshold-bg" aria-hidden="true">
-            <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
-              <rect width="800" height="500" fill="#111a17" />
-              <rect x="260" y="65" width="280" height="435" fill="#182420" stroke="#3c4c45" strokeWidth="4" />
-              <rect x="280" y="85" width="240" height="415" fill="#0d1412" stroke="#2c3a35" strokeWidth="2" />
-              <line x1="400" y1="85" x2="400" y2="500" stroke="#22302b" strokeWidth="3" />
-              <rect x="572" y="218" width="44" height="72" rx="4" fill="#1d2c26" stroke="#b49a55" strokeWidth="2" />
-              <circle
-                cx="594"
-                cy="240"
-                r="6"
-                fill={phase === "closing" ? "#68b88a" : "#d8b15a"}
-              />
-              <rect x="583" y="256" width="22" height="22" rx="2" fill="#0f1714" />
-            </svg>
-          </div>
-
-          <div className="l5-story-stage">
+        <main className="l5-story-layer">
+          <div className="l5-story-box">
             {activeLine.speaker && (
-              <div className="l5-actor-slot" key={activeLine.speaker}>
+              <div className="l5-actor-wrap" key={activeLine.speaker}>
                 <Portrait name={activeLine.speaker} />
               </div>
             )}
-
-            <section className="l5-dialogue-box" aria-live="polite">
-              <div className="l5-dialogue-meta">
-                <h2>{activeLine.speaker || "Restricted Territory Entrance"}</h2>
-                <span className="l5-dialogue-step">
-                  {lineIndex + 1} / {activeDialogueLines.length}
+            <section className="l5-dialog-terminal" aria-live="polite">
+              <div className="l5-dialog-head">
+                <h2>{activeLine.speaker || "RESTRICTED THRESHOLD"}</h2>
+                <span>
+                  {lineIndex + 1}/{activeDialogue.length}
                 </span>
               </div>
-              <p>{activeLine.text}</p>
-              <div className="l5-dialogue-actions">
+              <p className="l5-dialog-text">
+                <TypingText
+                  key={`${phase}-${lineIndex}`}
+                  text={activeLine.text}
+                  speed={16}
+                />
+              </p>
+              <div className="l5-dialog-actions">
                 {phase === "intro" && (
                   <button
                     type="button"
                     className="l5-btn l5-btn-ghost"
                     onClick={() => setPhase("play")}
                   >
-                    Skip to Panel
+                    SKIP
                   </button>
                 )}
                 <button
                   type="button"
                   className="l5-btn l5-btn-primary"
-                  onClick={handleDialogueContinue}
+                  onClick={handleDialogueNext}
                 >
                   <span>
-                    {lineIndex < activeDialogueLines.length - 1
-                      ? "Continue"
+                    {lineIndex < activeDialogue.length - 1
+                      ? "CONTINUE"
                       : phase === "intro"
-                      ? "Inspect Access Panel"
-                      : "Complete Level 5"}
+                      ? "ENTER ROOM"
+                      : "COMPLETE LEVEL 5"}
                   </span>
-                  <ChevronRight size={16} aria-hidden="true" />
+                  <ChevronRight size={15} aria-hidden="true" />
                 </button>
               </div>
             </section>
           </div>
         </main>
       ) : (
-        <main className="l5-workspace">
-          <nav className="l5-stepper" aria-label="Level 5 stages">
-            {STAGE_META.map((stage, idx) => {
-              const isDone = completedStages.includes(idx);
-              const isCurrent = idx === stageIndex;
-              return (
-                <div
-                  key={stage.key}
-                  className={`l5-step${isCurrent ? " is-current" : ""}${
-                    isDone ? " is-done" : ""
-                  }`}
-                >
-                  <span className="l5-step-badge">
-                    {isDone ? (
-                      <CheckCircle2 size={14} aria-hidden="true" />
-                    ) : (
-                      stage.id
-                    )}
-                  </span>
-                  <div className="l5-step-text">
-                    <strong>{stage.title}</strong>
-                    <small>{isDone ? "Cleared" : isCurrent ? "Active" : "Locked"}</small>
-                  </div>
-                </div>
-              );
-            })}
+        <main className="l5-scene">
+          {/* Diegetic stage banner */}
+          <div className="l5-scene-banner">
+            <span className="l5-banner-tag">
+              STAGE {currentStage.id} / {STAGE_META.length}
+            </span>
+            <h2>
+              <TypingText
+                key={`title-${stageIndex}-${stageResetCount}`}
+                text={currentStage.title.toUpperCase()}
+                speed={28}
+              />
+            </h2>
+            <p className="l5-banner-sub">
+              Click objects in the room to inspect records and unlock the gate.
+            </p>
+          </div>
+
+          {/* Clickable room objects */}
+          {!lockedOut && !grantedVisible && (
+            <div className="l5-hotspots" role="group" aria-label="Interactive room objects">
+              {sceneObjects.map((obj) => {
+                const Icon = obj.icon;
+                const isOpen = openWindow === obj.id;
+                return (
+                  <button
+                    key={obj.id}
+                    type="button"
+                    className={`l5-hotspot${obj.isPrimary ? " is-primary" : ""}${
+                      isOpen ? " is-open" : ""
+                    }`}
+                    style={{ left: `${obj.x}%`, top: `${obj.y}%` }}
+                    onClick={() => setOpenWindow(obj.id)}
+                  >
+                    <span className="l5-hs-ring" aria-hidden="true" />
+                    <span className="l5-hs-icon">
+                      <Icon size={22} aria-hidden="true" />
+                    </span>
+                    <span className="l5-hs-label">{obj.label}</span>
+                    <span className="l5-hs-sub">{obj.sub}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Bottom compact status line */}
+          <div className="l5-scene-footer">
+            <span>
+              OPERATOR: <strong>{heroName.toUpperCase()}</strong>
+            </span>
             <button
               type="button"
-              className="l5-story-replay"
+              className="l5-link-btn"
               onClick={() => {
                 setLineIndex(0);
                 setPhase("intro");
               }}
             >
-              Replay intro
+              [REPLAY INTRO]
             </button>
-          </nav>
+          </div>
 
-          {lockedOut ? (
-            <section className="l5-lockout-card" role="alert">
-              <AlertTriangle size={34} aria-hidden="true" />
-              <h2>Alert Threshold Reached (3/3)</h2>
-              <p>
-                Too many incorrect entries triggered a local lockout on{" "}
-                <strong>
-                  Stage {currentStage.id}: {currentStage.title}
-                </strong>
-                . Previously cleared stages remain safe, and only this stage will
-                restart.
-              </p>
-              <button
-                type="button"
-                className="l5-btn l5-btn-primary"
-                onClick={handleRestartAfterLockout}
+          {/* Modal game window */}
+          {openWindow && !lockedOut && !grantedVisible && (
+            <div
+              className="l5-modal-backdrop"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setOpenWindow(null);
+              }}
+            >
+              <section
+                className={`l5-window${
+                  openWindow.endsWith("keypad") || openWindow === "s3-clock"
+                    ? " is-compact"
+                    : ""
+                }`}
+                role="dialog"
+                aria-modal="true"
+                aria-label={WINDOW_TITLES[openWindow]}
               >
-                <RotateCcw size={16} aria-hidden="true" />
-                <span>Restart Stage {currentStage.id}</span>
-              </button>
-            </section>
-          ) : (
-            <div className="l5-stage-shell">
-              <StageComponent
-                key={`${currentStage.key}-${stageResetCount}`}
-                onSubmit={handleVerifyAnswer}
-                checking={checking || stageSolved}
-                feedback={feedback}
-              />
-
-              {stageSolved && (
-                <div className="l5-stage-clear-bar" role="status">
-                  <div className="l5-clear-text">
-                    <ShieldCheck size={20} aria-hidden="true" />
-                    <span>
-                      Stage {currentStage.id} complete — {currentStage.title} cleared.
-                    </span>
-                  </div>
+                <header className="l5-win-head">
+                  <span className="l5-win-title">
+                    <span className="l5-win-dot" aria-hidden="true" />
+                    {WINDOW_TITLES[openWindow]}
+                  </span>
                   <button
                     type="button"
-                    className="l5-btn l5-btn-primary"
-                    onClick={handleNextStage}
+                    className="l5-win-close"
+                    onClick={() => setOpenWindow(null)}
+                    aria-label="Close window"
                   >
-                    <span>
-                      {stageIndex < STAGE_META.length - 1
-                        ? `Continue to Stage ${stageIndex + 2}`
-                        : "Unlock the Inner Gate"}
-                    </span>
-                    <ChevronRight size={16} aria-hidden="true" />
+                    <span>ESC</span>
+                    <X size={16} aria-hidden="true" />
                   </button>
-                </div>
-              )}
+                </header>
 
-              <section className="l5-hints-panel" aria-labelledby="l5-hints-heading">
-                <div className="l5-hints-head">
-                  <h4 id="l5-hints-heading">
-                    <Lightbulb size={16} aria-hidden="true" /> Field Hints
-                  </h4>
-                  <span>
-                    Hint 1 is available now. Hints 2 and 3 unlock after each further
-                    wrong attempt.
-                  </span>
-                </div>
-                <div className="l5-hints-grid">
-                  {currentStage.hints.map((hintText, idx) => {
-                    const unlocked = idx <= wrongAttempts;
-                    const revealed = revealedHints.includes(idx);
-                    return (
-                      <div
-                        key={hintText}
-                        className={`l5-hint-card${revealed ? " is-revealed" : ""}${
-                          !unlocked ? " is-locked" : ""
-                        }`}
-                      >
-                        <div className="l5-hint-top">
-                          <span className="l5-hint-title">Hint {idx + 1}</span>
-                          {!unlocked && (
-                            <span className="l5-hint-lock">
-                              <Lock size={12} aria-hidden="true" />
-                              Unlocks after {idx} wrong attempt{idx === 1 ? "" : "s"}
-                            </span>
-                          )}
-                        </div>
-                        {revealed ? (
-                          <p className="l5-hint-text">{hintText}</p>
-                        ) : (
-                          <button
-                            type="button"
-                            className="l5-btn l5-btn-hint"
-                            disabled={!unlocked}
-                            onClick={() => handleRevealHint(idx)}
+                {openWindow === "s1-log" && <Stage1LogWindow key={`log-${stageResetCount}`} />}
+                {openWindow === "s1-windows" && <Stage1WindowsWindow />}
+                {openWindow === "s1-tickets" && <Stage1TicketsWindow />}
+                {openWindow === "s1-roster" && <Stage1RosterWindow />}
+                {openWindow === "s1-keypad" && (
+                  <Stage1KeypadWindow
+                    key={`k1-${stageResetCount}`}
+                    onSubmit={handleVerifyAnswer}
+                    checking={checking}
+                    feedback={feedback}
+                  />
+                )}
+
+                {openWindow === "s2-map" && <Stage2GroupMapWindow />}
+                {openWindow === "s2-rules" && <Stage2RulesWindow />}
+                {openWindow === "s2-keypad" && (
+                  <Stage2KeypadWindow
+                    key={`k2-${stageResetCount}`}
+                    onSubmit={handleVerifyAnswer}
+                    checking={checking}
+                    feedback={feedback}
+                  />
+                )}
+
+                {openWindow === "s3-clock" && <Stage3ClockWindow />}
+                {openWindow === "s3-sync" && <Stage3SyncLogWindow key={`sync-${stageResetCount}`} />}
+                {openWindow === "s3-sheets" && <Stage3TokenSheetsWindow />}
+                {openWindow === "s3-keypad" && (
+                  <Stage3KeypadWindow
+                    key={`k3-${stageResetCount}`}
+                    onSubmit={handleVerifyAnswer}
+                    checking={checking}
+                    feedback={feedback}
+                  />
+                )}
+
+                {openWindow === "hints" && (
+                  <div className="l5-win-body">
+                    <p className="l5-win-lead">
+                      Hint 1 is available on request. Hints 2 and 3 unlock after each
+                      further wrong attempt.
+                    </p>
+                    <div className="l5-hints-list">
+                      {currentStage.hints.map((hintText, idx) => {
+                        const unlocked = idx <= wrongAttempts;
+                        const revealed = revealedHints.includes(idx);
+                        return (
+                          <div
+                            key={hintText}
+                            className={`l5-hint-row${revealed ? " is-open" : ""}${
+                              !unlocked ? " is-locked" : ""
+                            }`}
                           >
-                            {unlocked ? `Reveal Hint ${idx + 1}` : "Locked"}
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+                            <div className="l5-hint-meta">
+                              <strong>HINT {idx + 1}</strong>
+                              {!unlocked && (
+                                <span className="l5-hint-lock">
+                                  <Lock size={12} aria-hidden="true" />
+                                  Unlocks after {idx} wrong attempt{idx === 1 ? "" : "s"}
+                                </span>
+                              )}
+                            </div>
+                            {revealed ? (
+                              <p className="l5-hint-body">
+                                <TypingText key={`h-${stageIndex}-${idx}`} text={hintText} speed={14} />
+                              </p>
+                            ) : (
+                              <button
+                                type="button"
+                                className="l5-btn l5-btn-ghost"
+                                disabled={!unlocked}
+                                onClick={() => handleRevealHint(idx)}
+                              >
+                                {unlocked ? `REVEAL HINT ${idx + 1}` : "LOCKED"}
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </section>
+            </div>
+          )}
+
+          {/* Lockout overlay (3/3 alert bars) */}
+          {lockedOut && (
+            <div className="l5-modal-backdrop">
+              <section className="l5-lockout-box" role="alert">
+                <AlertTriangle size={38} aria-hidden="true" />
+                <h3>ALERT LIMIT REACHED (3/3)</h3>
+                <p>
+                  Local lockout triggered on Stage {currentStage.id}:{" "}
+                  {currentStage.title}. Previous stages remain cleared — only this
+                  stage will restart.
+                </p>
+                <button
+                  type="button"
+                  className="l5-btn l5-btn-primary"
+                  onClick={resetStageState}
+                >
+                  <RotateCcw size={16} aria-hidden="true" />
+                  <span>RESTART STAGE {currentStage.id}</span>
+                </button>
+              </section>
+            </div>
+          )}
+
+          {/* ACCESS GRANTED animation overlay */}
+          {grantedVisible && (
+            <div className="l5-granted-overlay" role="status" aria-live="assertive">
+              <div className="l5-granted-card">
+                <div className="l5-granted-sweep" aria-hidden="true" />
+                <ShieldCheck size={42} aria-hidden="true" />
+                <div className="l5-granted-title">ACCESS GRANTED</div>
+                <p>
+                  STAGE {currentStage.id} // {currentStage.title.toUpperCase()} CLEARED
+                </p>
+                <button
+                  type="button"
+                  className="l5-btn l5-btn-granted"
+                  onClick={handleProceedAfterGranted}
+                >
+                  <span>
+                    {stageIndex < STAGE_META.length - 1
+                      ? `PROCEED TO STAGE ${stageIndex + 2}`
+                      : "OPEN INNER GATE"}
+                  </span>
+                  <ChevronRight size={16} aria-hidden="true" />
+                </button>
+              </div>
             </div>
           )}
         </main>

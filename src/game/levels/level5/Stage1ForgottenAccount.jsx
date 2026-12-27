@@ -1,254 +1,325 @@
 import { useMemo, useState } from "react";
-import { Search, ShieldAlert, Filter } from "lucide-react";
+import { Filter, Search, ShieldAlert, FileCheck2, FileWarning, Wrench } from "lucide-react";
 import {
   STAGE1_ACCOUNTS,
   STAGE1_ACCESS_LOG,
-  STAGE1_POLICY,
-  STAGE1_POLICY_NOTE,
+  STAGE1_MAINTENANCE_WINDOWS,
+  STAGE1_RESTORE_TICKETS,
+  STAGE1_RULES,
 } from "./data.js";
 
-export default function Stage1ForgottenAccount({ onSubmit, checking, feedback }) {
-  const [answer, setAnswer] = useState("");
+export function Stage1RosterWindow() {
+  return (
+    <div className="l5-win-body">
+      <div className="l5-policy-box" role="note">
+        <ShieldAlert size={16} aria-hidden="true" />
+        <ul>
+          {STAGE1_RULES.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="l5-table-wrap">
+        <table className="l5-term-table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {STAGE1_ACCOUNTS.map((acct) => (
+              <tr key={acct.username}>
+                <td className="l5-accent l5-bold">{acct.username}</td>
+                <td>{acct.name}</td>
+                <td>{acct.role}</td>
+                <td>
+                  <span
+                    className={`l5-badge l5-badge-${acct.status
+                      .toLowerCase()
+                      .replace(/\s+/g, "-")}`}
+                  >
+                    {acct.status}
+                  </span>
+                </td>
+                <td className="l5-dim">{acct.detail}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+export function Stage1LogWindow() {
   const [accountFilter, setAccountFilter] = useState("ALL");
+  const [sourceFilter, setSourceFilter] = useState("ALL");
   const [resultFilter, setResultFilter] = useState("ALL");
   const [search, setSearch] = useState("");
 
-  const filteredLog = useMemo(() => {
+  const sources = useMemo(
+    () => Array.from(new Set(STAGE1_ACCESS_LOG.map((r) => r.source))).sort(),
+    []
+  );
+
+  const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return STAGE1_ACCESS_LOG.filter((entry) => {
-      if (accountFilter !== "ALL" && entry.account !== accountFilter) return false;
-      if (resultFilter !== "ALL" && entry.result !== resultFilter) return false;
+    return STAGE1_ACCESS_LOG.filter((row) => {
+      if (accountFilter !== "ALL" && row.account !== accountFilter) return false;
+      if (sourceFilter !== "ALL" && row.source !== sourceFilter) return false;
+      if (resultFilter !== "ALL" && row.result !== resultFilter) return false;
       if (!q) return true;
       return (
-        entry.account.toLowerCase().includes(q) ||
-        entry.date.toLowerCase().includes(q) ||
-        entry.time.toLowerCase().includes(q) ||
-        entry.door.toLowerCase().includes(q) ||
-        entry.result.toLowerCase().includes(q)
+        row.date.toLowerCase().includes(q) ||
+        row.time.toLowerCase().includes(q) ||
+        row.account.toLowerCase().includes(q) ||
+        row.source.toLowerCase().includes(q) ||
+        row.door.toLowerCase().includes(q) ||
+        row.result.toLowerCase().includes(q)
       );
     });
-  }, [accountFilter, resultFilter, search]);
+  }, [accountFilter, sourceFilter, resultFilter, search]);
 
-  const handleFormSubmit = (e) => {
+  return (
+    <div className="l5-win-body">
+      <div className="l5-filter-row">
+        <label className="l5-search">
+          <Search size={14} aria-hidden="true" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filter date, account, source, door..."
+            aria-label="Search access log"
+          />
+        </label>
+        <div className="l5-selects">
+          <Filter size={13} aria-hidden="true" />
+          <select
+            value={accountFilter}
+            onChange={(e) => setAccountFilter(e.target.value)}
+            aria-label="Filter by account"
+          >
+            <option value="ALL">All accounts</option>
+            {STAGE1_ACCOUNTS.map((a) => (
+              <option key={a.username} value={a.username}>
+                {a.username}
+              </option>
+            ))}
+          </select>
+          <select
+            value={sourceFilter}
+            onChange={(e) => setSourceFilter(e.target.value)}
+            aria-label="Filter by source"
+          >
+            <option value="ALL">All sources</option>
+            {sources.map((src) => (
+              <option key={src} value={src}>
+                {src}
+              </option>
+            ))}
+          </select>
+          <select
+            value={resultFilter}
+            onChange={(e) => setResultFilter(e.target.value)}
+            aria-label="Filter by result"
+          >
+            <option value="ALL">All results</option>
+            <option value="SUCCESS">SUCCESS</option>
+            <option value="FAILED">FAILED</option>
+          </select>
+        </div>
+        <span className="l5-count">
+          {filtered.length}/{STAGE1_ACCESS_LOG.length} lines
+        </span>
+      </div>
+
+      <div className="l5-scroll-box">
+        <table className="l5-term-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Account</th>
+              <th>Source</th>
+              <th>Door</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="l5-empty">
+                  No log entries match your filter.
+                </td>
+              </tr>
+            ) : (
+              filtered.map((row) => (
+                <tr key={row.line}>
+                  <td className="l5-dim">{String(row.line).padStart(2, "0")}</td>
+                  <td>{row.date}</td>
+                  <td>{row.time}</td>
+                  <td className="l5-bold">{row.account}</td>
+                  <td>
+                    <span
+                      className={`l5-src${
+                        row.source === "TEST-1" ? " is-test" : ""
+                      }`}
+                    >
+                      {row.source}
+                    </span>
+                  </td>
+                  <td>{row.door}</td>
+                  <td>
+                    <span
+                      className={`l5-res l5-res-${row.result.toLowerCase()}`}
+                    >
+                      {row.result}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+export function Stage1WindowsWindow() {
+  return (
+    <div className="l5-win-body">
+      <p className="l5-win-lead">
+        <Wrench size={14} aria-hidden="true" /> Sign-ins from{" "}
+        <span className="l5-code">TEST-1</span> inside a scheduled window below
+        are authorized drills.
+      </p>
+      <div className="l5-table-wrap">
+        <table className="l5-term-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Date</th>
+              <th>Window</th>
+              <th>Source</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {STAGE1_MAINTENANCE_WINDOWS.map((w) => (
+              <tr key={w.id}>
+                <td className="l5-accent l5-bold">{w.id}</td>
+                <td>{w.date}</td>
+                <td className="l5-bold">{w.window}</td>
+                <td>
+                  <span className="l5-src is-test">{w.source}</span>
+                </td>
+                <td className="l5-dim">{w.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+export function Stage1TicketsWindow() {
+  return (
+    <div className="l5-win-body">
+      <p className="l5-win-lead">
+        Only a <strong>SIGNED</strong> ticket restores a removed account.
+        Unsigned tickets grant nothing.
+      </p>
+      <div className="l5-ticket-grid">
+        {STAGE1_RESTORE_TICKETS.map((tkt) => {
+          const signed = tkt.status === "SIGNED";
+          return (
+            <article
+              key={tkt.id}
+              className={`l5-ticket${signed ? " is-signed" : " is-unsigned"}`}
+            >
+              <div className="l5-ticket-top">
+                <span className="l5-bold">{tkt.id}</span>
+                <span
+                  className={`l5-ticket-stamp ${signed ? "is-ok" : "is-warn"}`}
+                >
+                  {signed ? (
+                    <>
+                      <FileCheck2 size={12} aria-hidden="true" /> SIGNED
+                    </>
+                  ) : (
+                    <>
+                      <FileWarning size={12} aria-hidden="true" /> UNSIGNED
+                    </>
+                  )}
+                </span>
+              </div>
+              <div className="l5-ticket-acct">
+                <strong className="l5-accent">{tkt.account}</strong> — {tkt.name}
+              </div>
+              <div className="l5-ticket-meta">
+                <span>Issued: {tkt.date}</span>
+                <span>Approver: {tkt.approver}</span>
+              </div>
+              <p className="l5-ticket-note">{tkt.note}</p>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function Stage1KeypadWindow({ onSubmit, checking, feedback }) {
+  const [answer, setAnswer] = useState("");
+  const submit = (e) => {
     e.preventDefault();
     if (!answer.trim() || checking) return;
     onSubmit(answer);
   };
-
   return (
-    <div className="l5-stage">
-      <div className="l5-stage-intro">
-        <span className="l5-eyebrow">Stage 1 of 3</span>
-        <h3>Forgotten Account</h3>
-        <p>
-          Review the account directory and the 30-line access log below. Identify the
-          account username that violated the facility access policy.
+    <form className="l5-win-body l5-keypad-form" onSubmit={submit}>
+      <p className="l5-win-lead">
+        Cross-check the Access Log, Maintenance Windows, and Restore Tickets.
+        Enter the username responsible for the policy breach.
+      </p>
+      <label htmlFor="l5-s1-key" className="l5-field-label">
+        BREACHED ACCOUNT USERNAME
+      </label>
+      <div className="l5-key-row">
+        <input
+          id="l5-s1-key"
+          type="text"
+          className="l5-term-input"
+          value={answer}
+          onChange={(e) => setAnswer(e.target.value)}
+          placeholder="> enter username"
+          autoComplete="off"
+          spellCheck="false"
+          autoFocus
+          disabled={checking}
+        />
+        <button
+          type="submit"
+          className="l5-btn l5-btn-primary"
+          disabled={!answer.trim() || checking}
+        >
+          {checking ? "VERIFYING..." : "SUBMIT"}
+        </button>
+      </div>
+      {feedback && (
+        <p className={`l5-feedback is-${feedback.type}`} role="status">
+          {feedback.message}
         </p>
-      </div>
-
-      <div className="l5-policy-banner" role="note">
-        <ShieldAlert size={18} aria-hidden="true" />
-        <div>
-          <strong>Access Policy:</strong> {STAGE1_POLICY}{" "}
-          <span className="l5-policy-note">({STAGE1_POLICY_NOTE})</span>
-        </div>
-      </div>
-
-      <div className="l5-stage1-grid">
-        <section className="l5-dossier-card" aria-labelledby="l5-accounts-heading">
-          <div className="l5-card-head">
-            <h4 id="l5-accounts-heading">Account Directory</h4>
-            <span className="l5-card-sub">Click a row to filter the log</span>
-          </div>
-          <div className="l5-table-wrap">
-            <table className="l5-table l5-accounts-table">
-              <thead>
-                <tr>
-                  <th>Username</th>
-                  <th>Name</th>
-                  <th>Role</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {STAGE1_ACCOUNTS.map((acct) => {
-                  const selected = accountFilter === acct.username;
-                  return (
-                    <tr
-                      key={acct.username}
-                      className={`l5-acct-row${selected ? " is-selected" : ""}`}
-                      onClick={() =>
-                        setAccountFilter((prev) =>
-                          prev === acct.username ? "ALL" : acct.username
-                        )
-                      }
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setAccountFilter((prev) =>
-                            prev === acct.username ? "ALL" : acct.username
-                          );
-                        }
-                      }}
-                      aria-pressed={selected}
-                    >
-                      <td className="l5-mono l5-bold">{acct.username}</td>
-                      <td>{acct.name}</td>
-                      <td>{acct.role}</td>
-                      <td>
-                        <span
-                          className={`l5-pill l5-pill-${acct.status
-                            .toLowerCase()
-                            .replace(/\s+/g, "-")}`}
-                        >
-                          {acct.status}
-                        </span>
-                        <div className="l5-detail-text">{acct.detail}</div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="l5-terminal-card" aria-labelledby="l5-log-heading">
-          <div className="l5-card-head l5-terminal-head">
-            <div>
-              <h4 id="l5-log-heading">Access Log (Simulated)</h4>
-              <span className="l5-card-sub">
-                Showing {filteredLog.length} of {STAGE1_ACCESS_LOG.length} lines
-              </span>
-            </div>
-            {(accountFilter !== "ALL" || resultFilter !== "ALL" || search) && (
-              <button
-                type="button"
-                className="l5-mini-btn"
-                onClick={() => {
-                  setAccountFilter("ALL");
-                  setResultFilter("ALL");
-                  setSearch("");
-                }}
-              >
-                Clear filters
-              </button>
-            )}
-          </div>
-
-          <div className="l5-filter-bar">
-            <label className="l5-search-box">
-              <Search size={14} aria-hidden="true" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search date, account, door..."
-                aria-label="Search access log"
-              />
-            </label>
-            <div className="l5-filter-selects">
-              <Filter size={14} aria-hidden="true" />
-              <select
-                value={accountFilter}
-                onChange={(e) => setAccountFilter(e.target.value)}
-                aria-label="Filter log by account"
-              >
-                <option value="ALL">All accounts</option>
-                {STAGE1_ACCOUNTS.map((acct) => (
-                  <option key={acct.username} value={acct.username}>
-                    {acct.username}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={resultFilter}
-                onChange={(e) => setResultFilter(e.target.value)}
-                aria-label="Filter log by result"
-              >
-                <option value="ALL">All results</option>
-                <option value="SUCCESS">SUCCESS</option>
-                <option value="FAILED">FAILED</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="l5-log-scroll">
-            <table className="l5-log-table">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Date</th>
-                  <th>Time</th>
-                  <th>Account</th>
-                  <th>Door</th>
-                  <th>Result</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredLog.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="l5-empty-row">
-                      No log entries match your current filter.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredLog.map((row) => (
-                    <tr key={row.line}>
-                      <td className="l5-log-num">
-                        {String(row.line).padStart(2, "0")}
-                      </td>
-                      <td>{row.date}</td>
-                      <td>{row.time}</td>
-                      <td className="l5-bold">{row.account}</td>
-                      <td>{row.door}</td>
-                      <td>
-                        <span
-                          className={`l5-result l5-result-${row.result.toLowerCase()}`}
-                        >
-                          {row.result}
-                        </span>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
-
-      <form className="l5-answer-bar" onSubmit={handleFormSubmit}>
-        <label htmlFor="l5-s1-input" className="l5-answer-label">
-          Breached account username
-        </label>
-        <div className="l5-answer-controls">
-          <input
-            id="l5-s1-input"
-            type="text"
-            className="l5-input"
-            value={answer}
-            onChange={(e) => setAnswer(e.target.value)}
-            placeholder="e.g. username"
-            autoComplete="off"
-            spellCheck="false"
-            disabled={checking}
-          />
-          <button
-            type="submit"
-            className="l5-btn l5-btn-primary"
-            disabled={!answer.trim() || checking}
-          >
-            {checking ? "Checking..." : "Submit Account"}
-          </button>
-        </div>
-        {feedback && (
-          <p className={`l5-feedback is-${feedback.type}`} role="status" aria-live="polite">
-            {feedback.message}
-          </p>
-        )}
-      </form>
-    </div>
+      )}
+    </form>
   );
 }

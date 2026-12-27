@@ -1,8 +1,9 @@
 
-import { useEffect, useState } from "react";
+import { Component, useEffect, useState } from "react";
 import "./game.css";
 import ExpeditionMap from "./ExpeditionMap.jsx";
 import { newGame, loadGame, saveGame, completeLevel } from "./saveManager.js";
+import { getLevelEntry } from "../levels.js";
 import ethan from "./assets/ethan.png";
 import liam from "./assets/liam.png";
 import maya from "./assets/maya.png";
@@ -12,6 +13,38 @@ import island from "./assets/island.jpg";
 import AdminLogin from "./AdminLogin.jsx";
 
 const IMG = { Ethan: ethan, Liam: liam, Maya: maya, Arthur: arthur, Lara: lara };
+
+class LevelErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="ios">
+          <main className="story choose">
+            <div className="talk" role="alert">
+              <h2>Level {this.props.levelId} Unavailable</h2>
+              <p>Something went wrong while loading this level.</p>
+              <div>
+                <button type="button" onClick={this.props.onExit}>
+                  Back to Map
+                </button>
+              </div>
+            </div>
+          </main>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const INTRO = [
   [null, "Four friends went on a voyage to collect treasure. After days at sea, a lost island rose out of the mist."],
@@ -38,34 +71,104 @@ export default function IsleOfSecrets() {
   const [screen, setScreen] = useState("land");
   const [line, setLine] = useState(0);
   const [choice, setChoice] = useState(null);
+  const [activeLevelId, setActiveLevelId] = useState(null);
+  const [selectedLevel, setSelectedLevel] = useState(1);
+  const [mapNotice, setMapNotice] = useState("");
 
-  /* autosave once a protagonist exists */
+  /* autosave once a protagonist exists in normal gameplay */
   useEffect(() => {
-    if (game.hero && saveGame(game)) setSaved(game);
-  }, [game]);
+    if (!adminReview && game.hero) {
+      saveGame(game);
+    }
+  }, [game, adminReview]);
 
   const go = (next) => {
     setLine(0);
     setScreen(next);
   };
 
+  const persistNormalGame = (nextGame) => {
+    if (!adminReview && nextGame.hero && saveGame(nextGame)) {
+      setSaved(nextGame);
+    }
+  };
+
   const fresh = () => {
     setAdminReview(false);
+    setActiveLevelId(null);
+    setSelectedLevel(1);
+    setMapNotice("");
     setGame(newGame());
     setChoice(null);
     go("intro");
   };
 
   const resume = () => {
+    const latest = loadGame() || saved;
+    if (!latest) return;
     setAdminReview(false);
-    setGame(saved);
-    go(saved.introDone ? "map" : "talk");
+    setActiveLevelId(null);
+    setSelectedLevel(1);
+    setMapNotice("");
+    setGame(latest);
+    go(latest.introDone ? "map" : "talk");
   };
 
   const finish = () => {
-    setGame((g) => ({ ...g, introDone: true }));
+    const nextGame = { ...game, introDone: true };
+    setGame(nextGame);
+    persistNormalGame(nextGame);
     go("map");
   };
+
+  const handleEnterLevel = (levelId) => {
+    const canAccess = adminReview || game.unlocked.includes(levelId);
+    const entry = getLevelEntry(levelId);
+    if (!canAccess || !entry?.available || !entry.component) {
+      return;
+    }
+    setSelectedLevel(levelId);
+    setActiveLevelId(levelId);
+    setMapNotice("");
+    go("level");
+  };
+
+  const handleExitLevel = () => {
+    setActiveLevelId(null);
+    go("map");
+  };
+
+  const handleCompleteLevel = (id) => {
+    if (!adminReview) {
+      const updated = completeLevel(game, id);
+      setGame(updated);
+      persistNormalGame(updated);
+    }
+    setSelectedLevel(id);
+    setActiveLevelId(null);
+    setMapNotice(
+      adminReview
+        ? `Admin review: Level ${id} completed (normal player progress unchanged).`
+        : `Level ${id} completed!${id < 8 ? ` Level ${id + 1} is now unlocked.` : ""}`
+    );
+    go("map");
+  };
+
+  const activeLevelEntry = activeLevelId ? getLevelEntry(activeLevelId) : null;
+  const ActiveLevelComponent = activeLevelEntry?.available ? activeLevelEntry.component : null;
+
+  if (screen === "level" && activeLevelEntry && ActiveLevelComponent) {
+    return (
+      <LevelErrorBoundary levelId={activeLevelEntry.id} onExit={handleExitLevel}>
+        <ActiveLevelComponent
+          key={activeLevelEntry.id}
+          game={game}
+          onComplete={handleCompleteLevel}
+          onExit={handleExitLevel}
+        />
+      </LevelErrorBoundary>
+    );
+  }
 
   const lines = screen === "talk" ? TALK : INTRO;
   const [speaker, text] = lines[Math.min(line, lines.length - 1)];
@@ -151,7 +254,9 @@ export default function IsleOfSecrets() {
           <button
             disabled={!choice}
             onClick={() => {
-              setGame({ ...newGame(), hero: choice });
+              const nextGame = { ...newGame(), hero: choice };
+              setGame(nextGame);
+              persistNormalGame(nextGame);
               go("begin");
             }}
           >
@@ -164,16 +269,24 @@ export default function IsleOfSecrets() {
         <ExpeditionMap
           game={game}
           adminReview={adminReview}
-          onSave={() => saveGame(game)}
+          selectedLevel={selectedLevel}
+          onSelectLevel={setSelectedLevel}
+          statusNote={mapNotice}
+          onStatusNote={setMapNotice}
+          onSave={() => {
+            if (adminReview) return false;
+            const ok = saveGame(game);
+            if (ok && game.hero) setSaved(game);
+            return ok;
+          }}
           onBack={() => {
             setAdminReview(false);
+            setActiveLevelId(null);
+            setMapNotice("");
             go("land");
           }}
-          onComplete={(id) => {
-            if (!adminReview) {
-              setGame((g) => completeLevel(g, id));
-            }
-          }}
+          onEnterLevel={handleEnterLevel}
+          onComplete={handleCompleteLevel}
         />
       )}
 
@@ -183,6 +296,9 @@ export default function IsleOfSecrets() {
           onSuccess={() => {
             setShowAdminLogin(false);
             setAdminReview(true);
+            setActiveLevelId(null);
+            setSelectedLevel(1);
+            setMapNotice("");
             go("map");
           }}
         />

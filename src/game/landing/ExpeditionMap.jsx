@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import islandMap from "./assets/island-map.png";
+import { LEVEL_NOT_CREATED_MESSAGE, getLevelEntry } from "../levels.js";
 
 /* x and y are percentages of the map picture, so markers stay aligned at any size. */
 export const PLACES = [
@@ -19,17 +20,40 @@ export default function ExpeditionMap({
   onSave,
   onBack,
   onComplete,
-  adminReview = false
+  onEnterLevel,
+  adminReview = false,
+  selectedLevel,
+  onSelectLevel,
+  statusNote,
+  onStatusNote,
 }) {
-  const [pick, setPick] = useState(1);
-  const [note, setNote] = useState("");
+  const [localPick, setLocalPick] = useState(1);
+  const [localNote, setLocalNote] = useState("");
+
+  const pick = selectedLevel ?? localPick;
+  const setPick = onSelectLevel ?? setLocalPick;
+  const note = statusNote ?? localNote;
+  const setNote = onStatusNote ?? setLocalNote;
 
   const [name, , , about] = PLACES[pick - 1];
+  const levelEntry = getLevelEntry(pick);
 
   // Admin can access every level. Players follow normal progression.
   const open = adminReview || game.unlocked.includes(pick);
 
   const testing = window.location.hash === "#test";
+
+  const handleEnterLocation = () => {
+    if (!open) return;
+
+    const entry = getLevelEntry(pick);
+    if (entry?.available && entry.component) {
+      setNote("");
+      onEnterLevel?.(pick);
+    } else {
+      setNote(LEVEL_NOT_CREATED_MESSAGE);
+    }
+  };
 
   return (
     <main className="exp">
@@ -37,14 +61,24 @@ export default function ExpeditionMap({
         <div>
           <h1>The Isle of Secrets</h1>
           <h2>Expedition Map</h2>
-          <p>Choose a gold marker. Playing as {game.hero}.</p>
+          <p>
+            Choose a gold marker. Playing as {adminReview ? (game.hero || "Admin") : game.hero}.
+          </p>
           {adminReview && <strong>ADMIN REVIEW MODE</strong>}
         </div>
 
         <nav>
           <span role="status">{note}</span>
 
-          <button onClick={() => setNote(onSave() ? "Expedition saved" : "Saving is blocked in this browser")}>
+          <button
+            onClick={() => {
+              if (adminReview) {
+                setNote("Saving is disabled in Admin Review Mode");
+                return;
+              }
+              setNote(onSave() ? "Expedition saved" : "Saving is blocked in this browser");
+            }}
+          >
             Save Expedition
           </button>
 
@@ -84,7 +118,10 @@ export default function ExpeditionMap({
         </div>
 
         <aside aria-live="polite">
-          <p>Level {pick}</p>
+          <p>
+            Level {pick}
+            {levelEntry?.title ? ` — ${levelEntry.title}` : ""}
+          </p>
           <h3>{name}</h3>
           <p>{about}</p>
 
@@ -99,7 +136,7 @@ export default function ExpeditionMap({
           </p>
 
           {open ? (
-            <button onClick={() => setNote("This level's puzzles have not been added yet")}>
+            <button onClick={handleEnterLocation}>
               Enter Location
             </button>
           ) : (

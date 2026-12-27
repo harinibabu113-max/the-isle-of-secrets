@@ -15,3 +15,17 @@ export function completeLevel(game, id) {
   const unlocked = id < 8 ? [...new Set([...game.unlocked, id + 1])] : game.unlocked;
   return { ...game, completed, unlocked };
 }
+
+const levelKey = (id) => `${KEY}:level${id}`;
+export function loadLevel(id, hero) {
+  try {
+    const s = JSON.parse(localStorage.getItem(levelKey(id)));
+    return s && s.v === 1 && s.hero === hero ? s : null;
+  } catch { return null; }
+}
+export function saveLevel(id, state) {
+  try { localStorage.setItem(levelKey(id), JSON.stringify(state)); return true; } catch { return false; }
+}
+export function clearLevel(id) {
+  try { localStorage.removeItem(levelKey(id)); } catch { /* storage blocked */ }
+}

@@ -2,7 +2,7 @@
 import { Component, useEffect, useState } from "react";
 import "./game.css";
 import ExpeditionMap from "./ExpeditionMap.jsx";
-import { newGame, loadGame, saveGame, completeLevel } from "./saveManager.js";
+import { newGame, loadGame, saveGame, completeLevel, clearLevel } from "./saveManager.js";
 import { getLevelEntry } from "../levels.js";
 import ethan from "./assets/ethan.png";
 import liam from "./assets/liam.png";
@@ -138,20 +138,20 @@ export default function IsleOfSecrets() {
     go("map");
   };
 
-  const handleCompleteLevel = (id) => {
+  const handleCompleteLevel = (id, keepCard = false) => {
     if (!adminReview) {
       const updated = completeLevel(game, id);
       setGame(updated);
       persistNormalGame(updated);
     }
-    setSelectedLevel(id);
-    setActiveLevelId(null);
+    setSelectedLevel(!adminReview && id < 4 ? id + 1 : id);
     setMapNotice(
       adminReview
         ? `Admin review: Level ${id} completed (normal player progress unchanged).`
         : `Level ${id} completed!${id < 8 ? ` Level ${id + 1} is now unlocked.` : ""}`
     );
-    go("map");
+    // Levels 1 and 2 display their own completion cards until Back is pressed.
+    if (!keepCard) handleExitLevel();
   };
 
   const activeLevelEntry = activeLevelId ? getLevelEntry(activeLevelId) : null;
@@ -163,7 +163,11 @@ export default function IsleOfSecrets() {
         <ActiveLevelComponent
           key={activeLevelEntry.id}
           game={game}
-          onComplete={handleCompleteLevel}
+          hero={game.hero || "Ethan"}
+          sandbox={adminReview}
+          onComplete={() => handleCompleteLevel(activeLevelId, activeLevelId <= 2)}
+          onFinish={() => handleCompleteLevel(activeLevelId)}
+          onBack={handleExitLevel}
           onExit={handleExitLevel}
         />
       </LevelErrorBoundary>
@@ -254,6 +258,8 @@ export default function IsleOfSecrets() {
           <button
             disabled={!choice}
             onClick={() => {
+              clearLevel(3);
+              clearLevel(4);
               const nextGame = { ...newGame(), hero: choice };
               setGame(nextGame);
               persistNormalGame(nextGame);

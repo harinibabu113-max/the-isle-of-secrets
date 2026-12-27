@@ -1,0 +1,298 @@
+/* Scoped styles for Level 2 — Old Campsite.
+   Matches the existing game palette and typography defined in game.css. */
+
+.lvl2 {
+  --lvl2-ink: var(--ink, #16261f);
+  --lvl2-gold: var(--gold, #d8b15a);
+  --lvl2-gold-dark: #7d6125;
+  --lvl2-paper: var(--paper, #ede4cb);
+  --lvl2-surface: #20352c;
+  --lvl2-surface-soft: #284237;
+  --lvl2-text-light: #fbf6e6;
+  --lvl2-text-muted: #c9d1cb;
+
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 16px;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #16261f 0%, #243b34 55%, #16261f 100%);
+  color: var(--lvl2-text-light);
+  font: 16px/1.6 Inter, system-ui, -apple-system, sans-serif;
+  text-align: left;
+}
+
+.lvl2 *,
+.lvl2 *::before,
+.lvl2 *::after {
+  box-sizing: border-box;
+}
+
+.lvl2 :focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.lvl2-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(22, 38, 31, 0.82);
+  border: 1px solid rgba(216, 177, 90, 0.45);
+  border-radius: 8px;
+}
+
+.lvl2-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lvl2-kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lvl2-gold);
+}
+
+.lvl2-title {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--lvl2-text-light);
+}
+
+.lvl2-meta {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--lvl2-text-muted);
+}
+
+.lvl2-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lvl2-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  align-items: stretch;
+}
+
+.lvl2-scene {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.lvl2-stage {
+  flex: 1;
+  min-height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  border-radius: 10px;
+  border: 2px solid var(--lvl2-gold);
+  background: linear-gradient(180deg, #324743 0%, #243831 55%, #16261f 100%);
+  box-shadow: inset 0 0 0 4px rgba(22, 38, 31, 0.55), 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.lvl2-stage-inner {
+  max-width: 520px;
+  width: 100%;
+  padding: 24px;
+  text-align: center;
+  border-radius: 8px;
+  border: 2px dashed rgba(216, 177, 90, 0.7);
+  background: rgba(22, 38, 31, 0.72);
+}
+
+.lvl2-stage-label {
+  margin: 0 0 8px;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--lvl2-gold);
+}
+
+.lvl2-stage-text {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: var(--lvl2-text-light);
+}
+
+.lvl2-dialogue {
+  padding: 18px 22px;
+  border-radius: 6px;
+  background: var(--lvl2-paper);
+  color: var(--lvl2-ink);
+  border: 2px solid var(--lvl2-gold);
+  box-shadow: 0 0 0 3px var(--lvl2-ink);
+}
+
+.lvl2-section-title {
+  margin: 0 0 6px;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--lvl2-ink);
+}
+
+.lvl2-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 8px;
+  background: var(--lvl2-paper);
+  color: var(--lvl2-ink);
+  border: 2px solid var(--lvl2-gold);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+}
+
+.lvl2-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.lvl2-panel-title {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--lvl2-ink);
+}
+
+.lvl2-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--lvl2-surface);
+  color: var(--lvl2-gold);
+  border: 1px solid var(--lvl2-gold-dark);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lvl2-placeholder-note {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.lvl2-stage-inner .lvl2-placeholder-note {
+  color: var(--lvl2-text-muted);
+}
+
+.lvl2-slot-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lvl2-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  border: 1px dashed var(--lvl2-gold-dark);
+  background: rgba(255, 252, 240, 0.55);
+}
+
+.lvl2-slot-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--lvl2-surface-soft);
+}
+
+.lvl2-slot-text {
+  font-size: 14px;
+  color: rgba(22, 38, 31, 0.72);
+}
+
+.lvl2-actions {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lvl2 .lvl2-btn {
+  font: 600 15px Inter, system-ui, sans-serif;
+  padding: 11px 22px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid var(--lvl2-gold-dark);
+  background: var(--lvl2-gold);
+  color: var(--lvl2-ink);
+  box-shadow: 0 4px 0 var(--lvl2-gold-dark);
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.lvl2 .lvl2-btn-secondary {
+  background: var(--lvl2-gold);
+  color: var(--lvl2-ink);
+}
+
+.lvl2 .lvl2-btn-primary {
+  width: 100%;
+}
+
+.lvl2 .lvl2-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.lvl2 .lvl2-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.lvl2 .lvl2-btn:disabled {
+  filter: grayscale(1);
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+@media (max-width: 820px) {
+  .lvl2-body {
+    grid-template-columns: 1fr;
+  }
+
+  .lvl2-stage {
+    min-height: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lvl2 * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

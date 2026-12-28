@@ -517,14 +517,6 @@ export default function Level1({ hero, onComplete, onBack }) {
           <span className="l1-hint-pill" aria-live="polite">
             Hints Left: {hintsLeft} / {MAX_HINTS}
           </span>
-
-          <button
-            type="button"
-            className="l1-btn l1-btn-secondary"
-            onClick={() => onBack?.()}
-          >
-            Back to Map
-          </button>
         </nav>
       </header>
 

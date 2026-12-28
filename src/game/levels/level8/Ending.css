@@ -1,0 +1,32 @@
+/* Ending only. Every rule is scoped under .l8e. */
+.l8e{cursor:pointer;background:#05080a;animation:l8e-in 1s both}
+.l8e .l8-room{transition:filter 1.5s}
+.l8e .l8e-enter{animation:l8e-in .7s both}
+.l8e .l8e-leave{animation:l8e-out .45s both;pointer-events:none}
+@keyframes l8e-in{from{opacity:0}to{opacity:1}}
+@keyframes l8e-out{from{opacity:1}to{opacity:0}}
+.l8 .l8e button.l8-final{display:block;font:400 17px/1.6 Inter,system-ui,sans-serif;background:#0c161cee;padding:18px}
+.l8e .l8-final .sys{display:block}
+.l8e .l8-bubble{line-height:1.55;min-height:122px}
+.l8e-name{color:#efd9a8;font-size:18px;letter-spacing:1px}
+.l8e-title{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:20px;text-align:center;background:radial-gradient(ellipse at center,#05080ae6,#05080a99)}
+.l8e .l8e-title h2{margin:0;font:700 clamp(28px,6vw,60px)/1.3 Cinzel,Georgia,serif;letter-spacing:.1em;color:#fff4d6;text-shadow:0 0 10px #ffd98a,0 0 28px #e0a860,0 0 60px #e0a86099;animation:l8e-glow 1.3s ease-out both}
+.l8e .l8e-title.l8e-leave{animation-duration:1.2s}
+@keyframes l8e-glow{from{opacity:0;filter:blur(8px);text-shadow:0 0 0 transparent}to{opacity:1;filter:blur(0)}}
+.l8e-stage{position:absolute;inset:0;z-index:4;display:flex;overflow:auto;padding:20px 12px;box-sizing:border-box;background:radial-gradient(ellipse at center,#1d3a3a66,#05080ad9 75%)}
+.l8e .l8e-stage.l8e-enter{animation-duration:1.4s}
+.l8e .l8e-stage.l8e-leave{animation-duration:1.6s}
+.l8e-report{margin:auto;width:min(920px,100%);box-sizing:border-box;padding:22px;text-align:center;background:#07140ff5;border:6px solid #2b3440;border-radius:12px;box-shadow:0 0 60px #35ffc655,inset 0 0 40px #35ffc622}
+.l8e-report header{font:700 16px monospace;letter-spacing:.2em;color:#7dffd8;border-bottom:1px solid #7dffd855;padding-bottom:10px}
+.l8e .l8e-report h2{margin:14px 0 0}
+.l8e-photos{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-end}
+.l8e-photos figure{margin:0;width:190px;max-width:100%}.l8e-photos figure.wide{width:360px}
+.l8e-photos img{display:block;width:100%;height:150px;object-fit:contain;filter:sepia(.6)}
+.l8e-photos .portrait{height:220px;object-fit:cover;object-position:top;background:#cdbf9d}
+.l8e-photos .wide img{height:auto;aspect-ratio:736/490;border:6px solid #e8dcc0;box-sizing:border-box}
+.l8e-photos figcaption{font:12px monospace;color:#9dffe6;margin-top:6px}
+.l8 .l8e button.l8e-narration{margin:auto;display:block;width:min(760px,100%);padding:24px;background:none;border:0;text-align:center;font:400 clamp(19px,2.6vw,26px)/1.75 Georgia,serif;color:#f3ead8;text-shadow:0 2px 12px #000,0 0 30px #000}
+.l8e-narration b{display:block;margin-bottom:14px;font:700 18px Cinzel,Georgia,serif;letter-spacing:.15em;color:#c9a45c}
+.l8 .l8e button.l8e-narration.l8e-enter{animation:l8e-in 1.3s .3s both}
+.l8 .l8e button.l8e-narration.l8e-leave{animation-duration:.9s}
+@media (max-width:700px){.l8e .l8-bubble{font-size:15px;gap:10px;border-radius:14px}.l8e .l8-face{width:64px;height:64px}.l8e-photos figure{width:140px}.l8e-photos figure.wide{width:100%}}

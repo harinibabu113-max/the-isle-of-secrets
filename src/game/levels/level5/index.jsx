@@ -17,9 +17,9 @@ import {
   Users,
   X,
 } from "lucide-react";
-import arthurPortrait from "../../landing/assets/arthur.png";
-import ethanPortrait from "../../landing/assets/ethan.png";
-import laraPortrait from "../../landing/assets/lara.png";
+import arthurPortrait from "./assets/arthur.png";
+import ethanPortrait from "./assets/ethan.png";
+import laraPortrait from "./assets/lara.png";
 import {
   ANSWER_HASHES,
   LEVEL5_ID,
@@ -63,6 +63,8 @@ const PORTRAITS = {
   Ethan: ethanPortrait,
   Lara: laraPortrait,
 };
+
+const CAST = ["Arthur", "Ethan", "Lara"];
 
 function Portrait({ name }) {
   const src = PORTRAITS[name];
@@ -116,7 +118,7 @@ export default function Level5({ game, onComplete, onExit }) {
   const introLines = useMemo(() => getIntroDialogue(heroName), [heroName]);
   const closingLines = useMemo(() => getClosingDialogue(heroName), [heroName]);
 
-  const [phase, setPhase] = useState("intro"); // "intro" | "play" | "closing"
+  const [phase, setPhase] = useState("cast"); // "cast" | "intro" | "play" | "closing"
   const [lineIndex, setLineIndex] = useState(0);
 
   const [stageIndex, setStageIndex] = useState(0);
@@ -337,7 +339,33 @@ export default function Level5({ game, onComplete, onExit }) {
       </header>
 
       {/* Story intro / closing */}
-      {phase === "intro" || phase === "closing" ? (
+      {phase === "cast" ? (
+        <main className="l5-cast-layer">
+          <div className="l5-cast-box">
+            <p className="l5-cast-eyebrow">Level 5</p>
+            <h1 className="l5-cast-title">Restricted Territory</h1>
+            <p className="l5-cast-sub">Characters in this level</p>
+            <div className="l5-cast-row">
+              {CAST.map((name) => (
+                <figure key={name} className="l5-cast-card">
+                  <Portrait name={name} />
+                  <figcaption>{name}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="l5-btn l5-btn-primary l5-cast-go"
+              onClick={() => {
+                setLineIndex(0);
+                setPhase("intro");
+              }}
+            >
+              <span>GO IN</span>
+            </button>
+          </div>
+        </main>
+      ) : phase === "intro" || phase === "closing" ? (
         <main className="l5-story-layer">
           <div className="l5-story-box">
             {activeLine.speaker && (

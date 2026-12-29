@@ -1,3 +1,4 @@
+import * as cloud from "../../landing/expedition.js";
 import { useEffect, useState } from "react";
 import { validate } from "./validate";
 
@@ -14,7 +15,7 @@ export function useCheck(stage, onPass, onFail) {
   return { wait, msg, check };
 }
 
-export function Hints({ list }) {
+export function Hints({ list, stage }) {
   const [n, setN] = useState(0);
-  return <div className="l7-hint"><button disabled={n === 3} onClick={() => setN(n + 1)}>Hint {n}/3</button>{list.slice(0, n).map((h) => <p key={h}>{h}</p>)}</div>;
+  return <div className="l7-hint"><button disabled={n === 3} onClick={() => {setN(n + 1);cloud.hint(7,stage,n+1)}}>Hint {n}/3</button>{list.slice(0, n).map((h) => <p key={h}>{h}</p>)}</div>;
 }

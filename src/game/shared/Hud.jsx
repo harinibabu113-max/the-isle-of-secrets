@@ -82,7 +82,7 @@ function Hints({ hints, shown, onMore, onClose }) {
   );
 }
 
-function PauseMenu({ onResume, onRestart, onExit, sandbox }) {
+function PauseMenu({ onResume, onRestart, onExit }) {
   const [settings, setSettings] = useState(audio.settings);
   const [confirm, setConfirm] = useState(false);
   const change = (patch) => { audio.set(patch); setSettings(audio.settings); };
@@ -97,13 +97,13 @@ function PauseMenu({ onResume, onRestart, onExit, sandbox }) {
         <button className="plain" onClick={toggleFullscreen}>Full screen</button>
         <button className="plain" onClick={() => (confirm ? onRestart() : setConfirm(true))}>{confirm ? "Tap again to erase this level's progress" : "Restart level"}</button>
         <button className="plain" onClick={onExit}>Return to expedition map</button>
-        <small>{sandbox ? "Developer test mode: nothing here touches your saved expedition." : "Progress is saved automatically."}</small>
+        <small>Progress is saved automatically.</small>
       </div>
     </div>
   );
 }
 
-export default function Hud({ chapter, title, objective, entries, fresh, hints, hintCount, onHint, onRestart, onExit, sandbox, demos, onDemo, onPause }) {
+export default function Hud({ chapter, title, objective, entries, fresh, hints, hintCount, onHint, onRestart, onExit, onPause }) {
   const [panel, setPanel] = useState(null);
   const [muted, setMuted] = useState(audio.settings.muted);
   const [seen, setSeen] = useState(0);
@@ -136,15 +136,9 @@ export default function Hud({ chapter, title, objective, entries, fresh, hints, 
         <button className="icon-btn wide-only" onClick={toggleFullscreen} aria-label="Full screen"><Maximize size={20} /></button>
         <button className="icon-btn" onClick={() => open("pause")} aria-label="Pause"><Pause size={20} /></button>
       </div>
-      {sandbox && demos && (
-        <details className="demo">
-          <summary>Demo jumps</summary>
-          {demos.map((d) => <button key={d.label} onClick={(e) => { e.currentTarget.closest("details").open = false; onDemo(d); }}>{d.label}</button>)}
-        </details>
-      )}
       {panel === "journal" && <Journal entries={entries} onClose={close} />}
       {panel === "hint" && <Hints hints={hints} shown={Math.max(1, hintCount)} onMore={() => onHint(Math.min(3, Math.max(1, hintCount) + 1))} onClose={close} />}
-      {panel === "pause" && <PauseMenu onResume={close} onRestart={() => { setPanel(null); onPause?.(false); onRestart(); }} onExit={onExit} sandbox={sandbox} />}
+      {panel === "pause" && <PauseMenu onResume={close} onRestart={() => { setPanel(null); onPause?.(false); onRestart(); }} onExit={onExit} />}
     </>
   );
 }

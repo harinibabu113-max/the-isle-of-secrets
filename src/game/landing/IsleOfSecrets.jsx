@@ -1,8 +1,9 @@
 
-import { Component, useEffect, useState } from "react";
+import * as cloud from "./expedition.js";
+import { useRef, Component, useEffect, useState } from "react";
 import "./game.css";
 import ExpeditionMap from "./ExpeditionMap.jsx";
-import { newGame, loadGame, saveGame, completeLevel, clearLevel } from "./saveManager.js";
+import { newGame, saveGame, completeLevel, clearLevel } from "./saveManager.js";
 import { getLevelEntry } from "../levels.js";
 import ethan from "./assets/ethan.png";
 import liam from "./assets/liam.png";
@@ -10,7 +11,6 @@ import maya from "./assets/maya.png";
 import arthur from "./assets/arthur.png";
 import lara from "./assets/lara.png";
 import island from "./assets/island.jpg";
-import AdminLogin from "./AdminLogin.jsx";
 
 const IMG = { Ethan: ethan, Liam: liam, Maya: maya, Arthur: arthur, Lara: lara };
 
@@ -64,9 +64,21 @@ const TALK = [
 ];
 
 export default function IsleOfSecrets() {
-  const [showAdminLogin, setShowAdminLogin] = useState(false);
-  const [adminReview, setAdminReview] = useState(false);
-  const [saved, setSaved] = useState(() => loadGame());
+  const [saved, setSaved] = useState(null);
+  const [busy,setBusy] = useState(true);
+  const finishing=useRef(null);
+  useEffect(()=>{
+    let mounted=true;
+    const boot=async()=>{
+      try {
+        const latest=await cloud.restore();
+        if(mounted) setSaved(latest);
+      }catch(error){if(mounted) cloud.warn(error)}
+      finally{if(mounted) setBusy(false)}
+    };
+    const timer=setTimeout(boot,0);
+    return ()=>{mounted=false;clearTimeout(timer)};
+  },[]);
   const [game, setGame] = useState(newGame);
   const [screen, setScreen] = useState("land");
   const [line, setLine] = useState(0);
@@ -77,10 +89,10 @@ export default function IsleOfSecrets() {
 
   /* autosave once a protagonist exists in normal gameplay */
   useEffect(() => {
-    if (!adminReview && game.hero) {
+    if (game.hero) {
       saveGame(game);
     }
-  }, [game, adminReview]);
+  }, [game]);
 
   const go = (next) => {
     setLine(0);
@@ -88,13 +100,13 @@ export default function IsleOfSecrets() {
   };
 
   const persistNormalGame = (nextGame) => {
-    if (!adminReview && nextGame.hero && saveGame(nextGame)) {
+    if (nextGame.hero) {
+      saveGame(nextGame);
       setSaved(nextGame);
     }
   };
 
   const fresh = () => {
-    setAdminReview(false);
     setActiveLevelId(null);
     setSelectedLevel(1);
     setMapNotice("");
@@ -104,62 +116,70 @@ export default function IsleOfSecrets() {
   };
 
   const resume = () => {
-    const latest = loadGame() || saved;
+    const latest = saved;
     if (!latest) return;
-    setAdminReview(false);
     setActiveLevelId(null);
-    setSelectedLevel(1);
+    setSelectedLevel(Math.max(...latest.unlocked));
     setMapNotice("");
     setGame(latest);
     go(latest.introDone ? "map" : "talk");
   };
 
   const finish = () => {
+    cloud.intro();
     const nextGame = { ...game, introDone: true };
     setGame(nextGame);
     persistNormalGame(nextGame);
     go("map");
   };
 
-  const handleEnterLevel = (levelId) => {
-    const canAccess = adminReview || game.unlocked.includes(levelId);
+  const handleEnterLevel = async (levelId) => {
+    if(busy) return;
+    const canAccess = game.unlocked.includes(levelId);
     const entry = getLevelEntry(levelId);
     if (!canAccess || !entry?.available || !entry.component) {
       return;
     }
+    setBusy(true);
+    try { await cloud.enter(levelId,game.completed.includes(levelId)); }
+    catch(error){ cloud.warn(error); return; }
+    finally { setBusy(false); }
     setSelectedLevel(levelId);
     setActiveLevelId(levelId);
     setMapNotice("");
     go("level");
   };
 
-  const handleExitLevel = () => {
+  const handleExitLevel = async () => {
+    if(finishing.current && !await finishing.current) return;
+    cloud.leave();
     setActiveLevelId(null);
     go("map");
   };
 
   const handleCompleteLevel = (id, keepCard = false) => {
-  // Only the currently active level can report completion.
-  if (screen !== "level" || activeLevelId !== id) return;
-
-  if (!adminReview) {
-    if (!game.unlocked.includes(id)) return;
-
-    const updated = completeLevel(game, id);
-    setGame(updated);
-    persistNormalGame(updated);
-  }
-
-  setSelectedLevel(!adminReview && id < 4 ? id + 1 : id);
-
-  setMapNotice(
-    adminReview
-      ? `Admin review: Level ${id} completed (normal player progress unchanged).`
-      : `Level ${id} completed!${id < 8 ? ` Level ${id + 1} is now unlocked.` : ""}`
-  );
-
-  if (!keepCard) handleExitLevel();
-};
+    if (screen !== "level" || activeLevelId !== id || (!game.unlocked.includes(id))) return false;
+    if(finishing.current) return finishing.current;
+    const commit=async()=>{
+      try {
+        if(!game.completed.includes(id)){
+          // Let the final React checkpoint reach the ordered write queue first.
+          await new Promise(resolve=>setTimeout(resolve,0));
+          await cloud.complete(id);
+          const updated=completeLevel(game,id);
+          setGame(updated);
+          persistNormalGame(updated);
+        }
+        setSelectedLevel(id < 8 ? id+1 : id);
+        setMapNotice(
+            `Level ${id} completed!${id<8 ? " Level "+(id+1)+" is now unlocked." : ""}`);
+        if(!keepCard){ cloud.leave(); setActiveLevelId(null); go("map"); }
+        return true;
+      }catch(error){cloud.warn(error);return false}
+    };
+    finishing.current=commit().finally(()=>{finishing.current=null});
+    return finishing.current;
+  };
 
   const activeLevelEntry = activeLevelId ? getLevelEntry(activeLevelId) : null;
   const ActiveLevelComponent = activeLevelEntry?.available ? activeLevelEntry.component : null;
@@ -170,9 +190,8 @@ export default function IsleOfSecrets() {
         <ActiveLevelComponent
           key={activeLevelEntry.id}
           game={game}
-          hero={game.hero || "Ethan"}
-          sandbox={adminReview}
-          onComplete={() => handleCompleteLevel(activeLevelId, activeLevelId <= 2)}
+          hero={game.hero}
+          onComplete={() => handleCompleteLevel(activeLevelId, [1,2,7,8].includes(activeLevelId))}
           onFinish={() => handleCompleteLevel(activeLevelId)}
           onBack={handleExitLevel}
           onExit={handleExitLevel}
@@ -200,13 +219,12 @@ export default function IsleOfSecrets() {
             <h1>Isle of Secrets</h1>
             <p>Four travellers. One legendary treasure. An island that remembers everyone who came before.</p>
             <div className="row">
-              <button onClick={fresh}>Start Expedition</button>
+              <button disabled={busy} onClick={fresh}>Start Expedition</button>
               {saved && <button onClick={resume}>Continue Expedition</button>}
-              <button onClick={() => setShowAdminLogin(true)}>Admin</button>
             </div>
           </header>
           <div className="crew">
-            {["Liam", "Maya", "Ethan", "Arthur"].map((n) => (
+            {["Liam", "Maya", saved?.hero || "Ethan", "Arthur"].map((n) => (
               <figure key={n}>
                 <img src={IMG[n]} alt={n} />
                 <figcaption>{n}</figcaption>
@@ -263,8 +281,11 @@ export default function IsleOfSecrets() {
             ))}
           </div>
           <button
-            disabled={!choice}
-            onClick={() => {
+            disabled={!choice || busy}
+            onClick={async () => {
+              setBusy(true);
+              try {await cloud.start(choice)} catch(error){cloud.warn(error);return}
+              finally{setBusy(false)}
               clearLevel(3);
               clearLevel(4);
               const nextGame = { ...newGame(), hero: choice };
@@ -281,41 +302,27 @@ export default function IsleOfSecrets() {
       {screen === "map" && (
         <ExpeditionMap
           game={game}
-          adminReview={adminReview}
           selectedLevel={selectedLevel}
           onSelectLevel={setSelectedLevel}
           statusNote={mapNotice}
           onStatusNote={setMapNotice}
-          onSave={() => {
-            if (adminReview) return false;
-            const ok = saveGame(game);
+          onSave={async () => {
+            try { await cloud.flush() } catch(error){cloud.warn(error);return false}
+            saveGame(game);
+            const ok = true;
             if (ok && game.hero) setSaved(game);
             return ok;
           }}
           onBack={() => {
-            setAdminReview(false);
+            if(busy) return;
             setActiveLevelId(null);
             setMapNotice("");
             go("land");
           }}
           onEnterLevel={handleEnterLevel}
-          onComplete={handleCompleteLevel}
         />
       )}
 
-      {showAdminLogin && (
-        <AdminLogin
-          onClose={() => setShowAdminLogin(false)}
-          onSuccess={() => {
-            setShowAdminLogin(false);
-            setAdminReview(true);
-            setActiveLevelId(null);
-            setSelectedLevel(1);
-            setMapNotice("");
-            go("map");
-          }}
-        />
-      )}
     </div>
   );
 }

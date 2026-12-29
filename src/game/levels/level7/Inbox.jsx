@@ -48,6 +48,6 @@ export default function Inbox({ onSolved }) {
       <select value={pick} onChange={(e) => setPick(e.target.value)}><option value="">Trusted message…</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Message {n}</option>)}</select>
       <button disabled={wait > 0 || !pick || route.length < 2} onClick={() => check(pick + route.join(""))}>{wait ? `Locked ${wait}s` : "Open the route"}</button><span role="status">{msg}</span>
     </div>
-    <Hints list={p.hints} />
+    <Hints stage={3} list={p.hints} />
   </section>;
 }

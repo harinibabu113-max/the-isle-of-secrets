@@ -1,13 +1,14 @@
+import { checkpoint, save } from '../landing/expedition.js'
 import { useCallback, useEffect, useRef, useState } from "react";
-import { loadLevel, saveLevel, clearLevel } from "../landing/saveManager.js";
+import { saveLevel, clearLevel } from "../landing/saveManager.js";
 import { newSeed } from "./util.js";
 
 const fresh = (hero) => ({ v: 1, hero, seed: newSeed(), flags: {}, inv: [], notes: [], data: {}, hints: {} });
 
-/* One object holds everything about a level attempt. In sandbox (developer) mode nothing is written. */
-export function useLevelState(levelId, hero, sandbox) {
-  const [state, setState] = useState(() => (!sandbox && loadLevel(levelId, hero)) || fresh(hero));
-  useEffect(() => { if (!sandbox) saveLevel(levelId, state); }, [levelId, sandbox, state]);
+/* One object holds everything about a level attempt. */
+export function useLevelState(levelId, hero) {
+  const [state, setState] = useState(() => (checkpoint(levelId).v === 1 && checkpoint(levelId).hero === hero && checkpoint(levelId)) || fresh(hero));
+  useEffect(() => { saveLevel(levelId, state); save(levelId,state); }, [levelId, state]);
 
   const [actions] = useState(() => ({
       flag: (name, value = true) => setState((s) => ({ ...s, flags: { ...s.flags, [name]: value } })),
@@ -16,12 +17,11 @@ export function useLevelState(levelId, hero, sandbox) {
       note: (id) => setState((s) => (s.notes.includes(id) ? s : { ...s, notes: [...s.notes, id] })),
       data: (key, value) => setState((s) => ({ ...s, data: { ...s.data, [key]: value } })),
       hint: (stage, n) => setState((s) => ({ ...s, hints: { ...s.hints, [stage]: n } })),
-      replace: (next) => setState((s) => ({ ...fresh(s.hero), seed: s.seed, ...next })),
   }));
   const reset = useCallback(() => {
-    if (!sandbox) clearLevel(levelId);
+    clearLevel(levelId);
     setState(fresh(hero));
-  }, [levelId, hero, sandbox]);
+  }, [levelId, hero]);
   return [state, actions, reset];
 }
 

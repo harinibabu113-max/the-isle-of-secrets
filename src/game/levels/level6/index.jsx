@@ -1,3 +1,4 @@
+import * as cloud from "../../landing/expedition.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -112,24 +113,30 @@ const WINDOW_TITLES = [
 
 
 export default function Level6({ game, onComplete, onExit }) {
+  const savedState = cloud.checkpoint(6);
   const heroName = resolveProtagonist(game?.hero);
   const introLines = useMemo(() => getIntroDialogue(heroName), [heroName]);
   const closingLines = useMemo(() => getClosingDialogue(heroName), [heroName]);
   const missingAssets = useMemo(() => getMissingTeamAssets(), []);
 
-  const [phase, setPhase] = useState("cast"); // "cast" | "intro" | "play" | "reward"
-  const [lineIndex, setLineIndex] = useState(0);
+  const [phase, setPhase] = useState(savedState.phase ?? "cast"); // "cast" | "intro" | "play" | "reward"
+  const [lineIndex, setLineIndex] = useState(savedState.lineIndex ?? 0);
 
-  const [stageIndex, setStageIndex] = useState(0);
-  const [completedStages, setCompletedStages] = useState([]);
-  const [wrongAttempts, setWrongAttempts] = useState(0);
-  const [revealedHints, setRevealedHints] = useState([]);
+  const [stageIndex, setStageIndex] = useState(savedState.stageIndex ?? 0);
+  const [completedStages, setCompletedStages] = useState(savedState.completedStages ?? []);
+  const [wrongAttempts, setWrongAttempts] = useState(savedState.wrongAttempts ?? 0);
+  const [revealedHints, setRevealedHints] = useState(savedState.revealedHints ?? []);
   const [checking, setChecking] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
   const [openWindow, setOpenWindow] = useState(null); // null | "hints" | stage-object id
   const [shakeTick, setShakeTick] = useState(0);
-  const [grantedVisible, setGrantedVisible] = useState(false);
+  const [grantedVisible, setGrantedVisible] = useState(savedState.grantedVisible ?? false);
+  cloud.useCheckpoint(6, {hero: game.hero, phase, lineIndex, stageIndex, completedStages, wrongAttempts, revealedHints, grantedVisible}, {
+    puzzles:[{puzzleId:"stage"+(stageIndex+1),hintsUsed:revealedHints.length}],
+    evidence:completedStages.map(i=>({evidenceName:STAGE_META[i].title}))
+  });
+
 
   const [copies, setCopies] = useState([]);
   const [fragments, setFragments] = useState([]);
@@ -220,7 +227,7 @@ export default function Level6({ game, onComplete, onExit }) {
     setFeedback(null);
 
     try {
-      const isCorrect = await verifyAnswerHash(rawValue, ANSWER_HASHES[currentStage.key]);
+      const isCorrect = await cloud.verify(6,stageIndex+1,rawValue,()=>verifyAnswerHash(rawValue, ANSWER_HASHES[currentStage.key]));
       if (isCorrect) {
         setCompletedStages((prev) =>
           prev.includes(stageIndex) ? prev : [...prev, stageIndex]

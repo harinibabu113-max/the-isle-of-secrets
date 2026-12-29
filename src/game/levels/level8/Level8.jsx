@@ -1,3 +1,4 @@
+import * as cloud from "../../landing/expedition.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./Level8.css";
 import { check } from "./check";
@@ -31,7 +32,7 @@ function useLock() {
 }
 function Hints({ n }) {
   const [k, setK] = useState(0);
-  return <div className="l8-hint"><button disabled={k === 3} onClick={() => setK(k + 1)}>Hint {k}/3</button>{HINTS[n].slice(0, k).map((h) => <p key={h}>{h}</p>)}</div>;
+  return <div className="l8-hint"><button disabled={k === 3} onClick={() => {setK(k + 1);cloud.hint(8,n,k+1)}}>Hint {k}/3</button>{HINTS[n].slice(0, k).map((h) => <p key={h}>{h}</p>)}</div>;
 }
 function Desk({ items }) {
   const [zoom, setZoom] = useState(null);
@@ -86,10 +87,11 @@ function Access({ onPass }) {
 }
 
 export default function Level8({ game, onComplete, onExit }) {
+  const savedState = cloud.checkpoint(8);
   const hero = game?.hero || "Ethan";
   const face = hero === "Lara" ? lara : ethan;
-  const [scene, setScene] = useState("chapter");
-  const [line, setLine] = useState(0);
+  const [scene, setScene] = useState(savedState.scene === "door" ? "auth" : savedState.scene ?? "chapter");
+  const [line, setLine] = useState(savedState.line ?? 0);
   const [identity, setIdentity] = useState("");
   const talkTimerRef = useRef(null);
   const talkTokenRef = useRef(0);
@@ -100,7 +102,8 @@ export default function Level8({ game, onComplete, onExit }) {
     }
   }, []);
   const go = (s) => { clearTalkTimer(); talkTokenRef.current += 1; setLine(0); setScene(s); };
-  const [drawer, setDrawer] = useState(false);
+  const [drawer, setDrawer] = useState(savedState.drawer ?? false);
+  cloud.useCheckpoint(8, {hero: hero, scene, line, drawer}, {evidence:["mid1","p2","mid2","p3","pre","auth","door"].includes(scene)?[{evidenceName:"Staff record"}]:[]});
   const clues = [["e5", e5], ["e2", e2], ["e9", e9], ["e11", e11], ["e4", hero === "Lara" ? e4l : e4e], ["e6", e6], ["e1", e1], ["e10", e10], ["e8", e8], ["e3", e3], ["e7", e7]];
   const talk = TALK[scene];
   const who = talk && (talk[line][0] === "ME" ? hero : talk[line][0]);
@@ -127,9 +130,17 @@ export default function Level8({ game, onComplete, onExit }) {
     else go(NEXT[scene]);
   };
   const pass = (v) => {
-  setIdentity(v);
-  go("door");
-};
+    setIdentity(v);
+    go("door");
+  };
+
+  // The door checkpoint must be queued by useCheckpoint before completing.
+  const completionSent = useRef(false);
+  useEffect(() => {
+    if (scene !== "door" || completionSent.current) return;
+    completionSent.current = true;
+    onComplete?.(8);
+  }, [scene, onComplete]);
 
   return <main className="l8">
     {scene === "chapter" && <div className="l8-chapter">

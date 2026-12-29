@@ -1,3 +1,4 @@
+import * as cloud from "../../landing/expedition.js";
 import { useRef, useState } from "react";
 import "./level1.css";
 import { DialogueBox, useDialogue } from "../../shared/Dialogue.jsx";
@@ -387,42 +388,49 @@ function IntroScreen({ hero, onStart, onBack }) {
 }
 
 export default function Level1({ hero, onComplete, onBack }) {
+  const savedState = cloud.checkpoint(1);
   const resolvedHero = hero === "Lara" ? "Lara" : "Ethan";
   const dialogue = useDialogue(resolvedHero);
   const heroProfile = resolvedHero === "Lara" ? laraProfile : ethanProfile;
   // Front page is shown first; "Step inside" starts the puzzles
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useState(savedState.showIntro ?? true);
 
   // Navigation between the 3 major puzzles
-  const [activePuzzle, setActivePuzzle] = useState(1);
+  const [activePuzzle, setActivePuzzle] = useState(savedState.puzzle2Solved ? 3 : savedState.puzzle1Solved ? 2 : savedState.activePuzzle ?? 1);
 
   // Puzzle completion state
-  const [puzzle1Solved, setPuzzle1Solved] = useState(false);
-  const [puzzle2PhotoSolved, setPuzzle2PhotoSolved] = useState(false);
-  const [puzzle2Solved, setPuzzle2Solved] = useState(false);
-  const [puzzle3CaesarSolved, setPuzzle3CaesarSolved] = useState(false);
-  const [puzzle3Solved, setPuzzle3Solved] = useState(false);
+  const [puzzle1Solved, setPuzzle1Solved] = useState(savedState.puzzle1Solved ?? false);
+  const [puzzle2PhotoSolved, setPuzzle2PhotoSolved] = useState(savedState.puzzle2PhotoSolved ?? false);
+  const [puzzle2Solved, setPuzzle2Solved] = useState(savedState.puzzle2Solved ?? false);
+  const [puzzle3CaesarSolved, setPuzzle3CaesarSolved] = useState(savedState.puzzle3CaesarSolved ?? false);
+  const [puzzle3Solved, setPuzzle3Solved] = useState(savedState.puzzle3Solved ?? false);
 
   // Puzzle 1 — The Invisible Message (Steganography)
-  const [letterOpened, setLetterOpened] = useState(false);
-  const [letterView, setLetterView] = useState("plain"); // "plain" | "uv" | "watermark"
+  const [letterOpened, setLetterOpened] = useState(savedState.letterOpened ?? false);
+  const [letterView, setLetterView] = useState(savedState.letterView ?? "plain"); // "plain" | "uv" | "watermark"
   const [p1Input, setP1Input] = useState("");
   const [p1Feedback, setP1Feedback] = useState({ type: "", text: "" });
 
   // Puzzle 2 — The Navigator's Challenge (Photos + 5x5 Grid)
   const [zoomedPhotoId, setZoomedPhotoId] = useState(null);
   const [p2Feedback, setP2Feedback] = useState({ type: "", text: "" });
-  const [selectedCell, setSelectedCell] = useState(null);
+  const [selectedCell, setSelectedCell] = useState(savedState.selectedCell ?? null);
 
   // Puzzle 3 — The Treasure Chest (Caesar Lock + 3-Socket Lock)
-  const [cipherShift, setCipherShift] = useState(0);
+  const [cipherShift, setCipherShift] = useState(savedState.cipherShift ?? 0);
   const [cipherInput, setCipherInput] = useState("");
   const [p3Feedback, setP3Feedback] = useState({ type: "", text: "" });
-  const [sockets, setSockets] = useState({ direction: null, coordinate: null, cipher: null });
+  const [sockets, setSockets] = useState(savedState.sockets ?? { direction: null, coordinate: null, cipher: null });
   const [selectedToken, setSelectedToken] = useState(null);
 
   // Shared 3-hint pool across Level 1
-  const [revealedHints, setRevealedHints] = useState({ 1: false, 2: false, 3: false });
+  const [revealedHints, setRevealedHints] = useState(savedState.revealedHints ?? { 1: false, 2: false, 3: false });
+  cloud.useCheckpoint(1, {hero: hero, showIntro, activePuzzle, puzzle1Solved, puzzle2PhotoSolved, puzzle2Solved, puzzle3CaesarSolved, puzzle3Solved, letterOpened, letterView, selectedCell, cipherShift, sockets, revealedHints}, {
+    hintsUsed:Object.values(revealedHints).filter(Boolean).length,
+    inventory:letterOpened?[{itemName:"Letter"}]:[],
+    evidence:[puzzle1Solved&&"Direction",puzzle2Solved&&"Coordinate",puzzle3CaesarSolved&&"Cipher key"].filter(Boolean).map(evidenceName=>({evidenceName}))
+  });
+
 
   // Ensure onComplete fires only once
   const completionFiredRef = useRef(false);
@@ -456,6 +464,7 @@ export default function Level1({ hero, onComplete, onBack }) {
       });
       return;
     }
+    cloud.attempt(1,"letter",cleaned,cleaned === "NORTH");
     if (cleaned === "NORTH") {
       setPuzzle1Solved(true);
       setP1Feedback({
@@ -502,6 +511,7 @@ export default function Level1({ hero, onComplete, onBack }) {
   // --- Puzzle 2b Grid Map Validation ---
   const handleInspectCoordinate = () => {
     if (!puzzle2PhotoSolved || !selectedCell) return;
+    cloud.attempt(1,"photo",selectedCell,selectedCell === TARGET_CELL);
     if (selectedCell === TARGET_CELL) {
       setPuzzle2Solved(true);
       setP2Feedback({
@@ -570,6 +580,7 @@ export default function Level1({ hero, onComplete, onBack }) {
       (s) => sockets[s.id] === s.expected
     ).length;
 
+    cloud.attempt(1,"chest",[sockets.direction,sockets.coordinate,sockets.cipher].join("|"),alignedCount === 3);
     if (alignedCount === 3) {
       setPuzzle3Solved(true);
       setP3Feedback({

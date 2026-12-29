@@ -98,9 +98,6 @@
 .journal article { padding: 22px; overflow: auto; }
 .journal article img { max-width: 100%; border: 6px solid #fff; box-shadow: 0 3px 10px #0006; }
 .journal article .plain { color: #26211a; border-color: #26211a66; margin-top: 14px; font-size: 13px; }
-.demo { position: absolute; z-index: 75; right: 10px; top: 60px; font-size: 13px; text-align: right; }
-.demo summary { cursor: pointer; display: inline-block; padding: 4px 10px; background: #4a2a6ee6; border-radius: 20px; list-style: none; }
-.demo button { display: block; margin: 4px 0 0 auto; background: #1d1430f2; border: 1px solid #7d5bb0; border-radius: 6px; padding: 5px 10px; }
 
 /* ---- close-up views ---- */
 .closeup { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(#111b1df2, #030506fa); animation: zoomin .35s ease-out; }
@@ -126,7 +123,6 @@
   .hud-title { top: 60px; max-width: calc(100% - 24px); }
   .hud-buttons { left: 10px; justify-content: flex-end; }
   .wide-only { display: none !important; }
-  .demo { top: auto; bottom: 74px; }
   .journal { grid-template-columns: 1fr; grid-template-rows: 150px 1fr; height: 100%; }
   .dialogue em { font-size: 14px; }
   .dialogue { top: 118px; }

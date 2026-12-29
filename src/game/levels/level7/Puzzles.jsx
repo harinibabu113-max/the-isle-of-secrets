@@ -1,3 +1,4 @@
+import * as cloud from "../../landing/expedition.js";
 import Note from "./Note";
 import { useEffect, useState } from "react";
 import { validate } from "./validate";
@@ -104,7 +105,7 @@ export function Puzzle({ stage, notes, setNotes, onSolved }) {
       {p.decoder && <Decoder />}
       <textarea placeholder="Investigation notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
       <div className="l7-tool"><input aria-label="Answer" placeholder={p.format} value={answer} onChange={(e) => setAnswer(e.target.value)} /><button disabled={wait > 0 || !answer} onClick={check}>{wait ? `Locked ${wait}s` : "Submit"}</button><span role="status">{msg}</span></div>
-      <div className="l7-hint"><button disabled={hints === 3} onClick={() => setHints(hints + 1)}>Hint {hints}/3</button>{p.hints.slice(0, hints).map((h) => <p key={h}>{h}</p>)}</div>
+      <div className="l7-hint"><button disabled={hints === 3} onClick={() => {setHints(hints + 1);cloud.hint(7,stage,hints+1)}}>Hint {hints}/3</button>{p.hints.slice(0, hints).map((h) => <p key={h}>{h}</p>)}</div>
     </div>
   </section>;
 }

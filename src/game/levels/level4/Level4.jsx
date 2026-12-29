@@ -14,7 +14,6 @@ import { DialogueBox, useDialogue } from "../../shared/Dialogue.jsx";
 import { audio } from "../../shared/audio.js";
 import { useLater, useLevelState } from "../../shared/hooks.js";
 import { DEVICES, HINTS, OBJECTIVES, journal, makeCase, stageOf } from "./data/case.jsx";
-import { PRESETS } from "./data/presets.js";
 import Patch from "./puzzles/Patch.jsx";
 import Traffic from "./puzzles/Traffic.jsx";
 import Tape from "./puzzles/Tape.jsx";
@@ -30,14 +29,14 @@ const SPOTS = {
   monitors: { x: 1124, y: 214, w: 376, h: 302, walk: [1140, 752] },
 };
 
-export default function Level4({ hero, sandbox = false, onExit, onFinish }) {
-  const [state, act, reset] = useLevelState(4, hero, sandbox);
+export default function Level4({ hero, onExit, onFinish }) {
+  const [state, act, reset] = useLevelState(4, hero);
   const [view, setView] = useState(null);
   const [plate, setPlate] = useState(null);
   const [paused, setPaused] = useState(false);
   const [spot, setSpot] = useState(null);
   const [black, setBlack] = useState(false);
-  const [run, setRun] = useState(0); // bumps on restart / demo jump so the entrance replays
+  const [run, setRun] = useState(0); // bumps on restart so the entrance replays
   const [ending, setEnding] = useState(state.flags.done ? "card" : null);
   const dialogue = useDialogue(hero, paused);
   const { say, clear } = dialogue;
@@ -145,7 +144,6 @@ export default function Level4({ hero, sandbox = false, onExit, onFinish }) {
 
   const reveal = useCallback((lines) => say(lines), [say]);
   function wipe() { setView(null); setSpot(null); setEnding(null); setBlack(false); clear(); setRun((r) => r + 1); }
-  function demo(d) { wipe(); act.replace(d.state); audio.hush(false); }
   function restart() { wipe(); reset(); audio.hush(false); }
 
   /* ---------- characters ---------- */
@@ -194,10 +192,10 @@ export default function Level4({ hero, sandbox = false, onExit, onFinish }) {
           onDrop={() => audio.play("soft")} />
       )}
 
-      {(f.entered || sandbox) && ending !== "card" && view !== "reveal" && (
+      {f.entered && ending !== "card" && view !== "reveal" && (
         <Hud chapter="IV" title="Communication Centre" objective={OBJECTIVES[stage]} entries={entries} fresh={state.notes.length + plates.length}
           hints={HINTS[stage]} hintCount={state.hints[stage] || 0} onHint={(n) => act.hint(stage, n)}
-          onRestart={restart} onExit={onExit} sandbox={sandbox} demos={PRESETS} onDemo={demo} onPause={setPaused} />
+          onRestart={restart} onExit={onExit} onPause={setPaused} />
       )}
 
       {view === "plate" && plate && <Closeup title={DEVICES[plate].title} w={560} h={300} onClose={() => setView(null)}>
@@ -262,7 +260,7 @@ export default function Level4({ hero, sandbox = false, onExit, onFinish }) {
           <p>Two photographs of Liam and Maya, taken tonight. Someone sent them knowing you would rebuild them.</p>
           <div className="faces">{[hero, "Arthur"].map((n) => <Portrait key={n} name={n} size={88} />)}<Portrait name="Liam" tone="mono" size={88} /><Portrait name="Maya" tone="mono" size={88} /></div>
           <p><b>Next: Restricted Territory</b></p>
-          <button className="plain main" onClick={onFinish}>{sandbox ? "Finish test" : "Return to the expedition map"}</button>
+          <button className="plain main" onClick={onFinish}>Return to the expedition map</button>
           <button className="plain" onClick={restart}>Play this chapter again</button>
         </div>
       )}

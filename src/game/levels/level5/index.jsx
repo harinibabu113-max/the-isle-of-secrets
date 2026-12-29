@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -247,8 +247,35 @@ export default function Level5({ game, onComplete, onExit }) {
 
   const activeDialogue = phase === "closing" ? closingLines : introLines;
   const activeLine = activeDialogue[Math.min(lineIndex, activeDialogue.length - 1)];
+  const inDialogue = phase === "intro" || phase === "closing";
+  const dialogTimerRef = useRef(null);
+  const dialogTokenRef = useRef(0);
+
+  const clearDialogTimer = useCallback(() => {
+    if (dialogTimerRef.current !== null) {
+      clearTimeout(dialogTimerRef.current);
+      dialogTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    clearDialogTimer();
+    if (!inDialogue || lineIndex >= activeDialogue.length - 1) return undefined;
+    const myToken = ++dialogTokenRef.current;
+    dialogTimerRef.current = setTimeout(() => {
+      dialogTimerRef.current = null;
+      if (dialogTokenRef.current !== myToken) return;
+      dialogTokenRef.current += 1;
+      setLineIndex((i) => Math.min(i + 1, activeDialogue.length - 1));
+    }, 5500);
+    return clearDialogTimer;
+  }, [inDialogue, lineIndex, activeDialogue.length, clearDialogTimer]);
+
+  useEffect(() => clearDialogTimer, [clearDialogTimer]);
 
   const handleDialogueNext = () => {
+    clearDialogTimer();
+    dialogTokenRef.current += 1;
     if (lineIndex < activeDialogue.length - 1) {
       setLineIndex((i) => i + 1);
     } else if (phase === "intro") {
@@ -256,6 +283,17 @@ export default function Level5({ game, onComplete, onExit }) {
     } else {
       onComplete?.(LEVEL5_ID);
     }
+  };
+
+  const handleDialogueSkip = () => {
+    clearDialogTimer();
+    dialogTokenRef.current += 1;
+    setPhase("play");
+  };
+
+  const handleDialogueBoxClick = (e) => {
+    if (e.target.closest("button")) return;
+    handleDialogueNext();
   };
 
   const unlockedHintCount = Math.min(3, wrongAttempts + 1);
@@ -402,44 +440,61 @@ export default function Level5({ game, onComplete, onExit }) {
                 <Portrait name={activeLine.speaker} />
               </div>
             )}
-            <section className="l5-dialog-terminal" aria-live="polite">
-              <div className="l5-dialog-head">
-                <h2>{activeLine.speaker || "RESTRICTED THRESHOLD"}</h2>
-                <span>
-                  {lineIndex + 1}/{activeDialogue.length}
-                </span>
-              </div>
-              <p className="l5-dialog-text">
-                <TypingText
-                  key={`${phase}-${lineIndex}`}
-                  text={activeLine.text}
-                  speed={16}
-                />
-              </p>
-              <div className="l5-dialog-actions">
-                {phase === "intro" && (
+            <section
+              className={`l5-dialog-terminal${activeLine.speaker ? " has-portrait" : ""}`}
+              aria-live="polite"
+              onClick={handleDialogueBoxClick}
+            >
+              {activeLine.speaker && (() => {
+                const key = Object.keys(PORTRAITS).find(
+                  (k) => k.toLowerCase() === String(activeLine.speaker).trim().toLowerCase()
+                );
+                const src = key ? PORTRAITS[key] : null;
+                return src ? (
+                  <span className="l5-dialog-face">
+                    <img src={src} alt="" />
+                  </span>
+                ) : null;
+              })()}
+              <div className="l5-dialog-content">
+                <div className="l5-dialog-head">
+                  <h2>{activeLine.speaker || "RESTRICTED THRESHOLD"}</h2>
+                  <span>
+                    {lineIndex + 1}/{activeDialogue.length}
+                  </span>
+                </div>
+                <p className="l5-dialog-text">
+                  <TypingText
+                    key={`${phase}-${lineIndex}`}
+                    text={activeLine.text}
+                    speed={16}
+                  />
+                </p>
+                <div className="l5-dialog-actions">
+                  {phase === "intro" && (
+                    <button
+                      type="button"
+                      className="l5-btn l5-btn-ghost"
+                      onClick={handleDialogueSkip}
+                    >
+                      SKIP
+                    </button>
+                  )}
                   <button
                     type="button"
-                    className="l5-btn l5-btn-ghost"
-                    onClick={() => setPhase("play")}
+                    className="l5-btn l5-btn-primary"
+                    onClick={handleDialogueNext}
                   >
-                    SKIP
+                    <span>
+                      {lineIndex < activeDialogue.length - 1
+                        ? "CONTINUE"
+                        : phase === "intro"
+                        ? "ENTER ROOM"
+                        : "COMPLETE LEVEL 5"}
+                    </span>
+                    <ChevronRight size={15} aria-hidden="true" />
                   </button>
-                )}
-                <button
-                  type="button"
-                  className="l5-btn l5-btn-primary"
-                  onClick={handleDialogueNext}
-                >
-                  <span>
-                    {lineIndex < activeDialogue.length - 1
-                      ? "CONTINUE"
-                      : phase === "intro"
-                      ? "ENTER ROOM"
-                      : "COMPLETE LEVEL 5"}
-                  </span>
-                  <ChevronRight size={15} aria-hidden="true" />
-                </button>
+                </div>
               </div>
             </section>
           </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./Level8.css";
 import { check } from "./check";
 import Ending from "./Ending";
@@ -91,11 +91,41 @@ export default function Level8({ game, onComplete, onExit }) {
   const [scene, setScene] = useState("chapter");
   const [line, setLine] = useState(0);
   const [identity, setIdentity] = useState("");
-  const go = (s) => { setLine(0); setScene(s); };
+  const talkTimerRef = useRef(null);
+  const talkTokenRef = useRef(0);
+  const clearTalkTimer = useCallback(() => {
+    if (talkTimerRef.current !== null) {
+      clearTimeout(talkTimerRef.current);
+      talkTimerRef.current = null;
+    }
+  }, []);
+  const go = (s) => { clearTalkTimer(); talkTokenRef.current += 1; setLine(0); setScene(s); };
   const [drawer, setDrawer] = useState(false);
   const clues = [["e5", e5], ["e2", e2], ["e9", e9], ["e11", e11], ["e4", hero === "Lara" ? e4l : e4e], ["e6", e6], ["e1", e1], ["e10", e10], ["e8", e8], ["e3", e3], ["e7", e7]];
   const talk = TALK[scene];
   const who = talk && (talk[line][0] === "ME" ? hero : talk[line][0]);
+
+  useEffect(() => {
+    clearTalkTimer();
+    if (!talk || line >= talk.length - 1) return undefined;
+    const myToken = ++talkTokenRef.current;
+    talkTimerRef.current = setTimeout(() => {
+      talkTimerRef.current = null;
+      if (talkTokenRef.current !== myToken) return;
+      talkTokenRef.current += 1;
+      setLine((l) => Math.min(l + 1, talk.length - 1));
+    }, 5500);
+    return clearTalkTimer;
+  }, [talk, line, clearTalkTimer]);
+
+  useEffect(() => clearTalkTimer, [clearTalkTimer]);
+
+  const handleTalkNext = () => {
+    clearTalkTimer();
+    talkTokenRef.current += 1;
+    if (line < talk.length - 1) setLine((l) => l + 1);
+    else go(NEXT[scene]);
+  };
   const pass = (v) => {
   setIdentity(v);
   go("door");
@@ -110,7 +140,7 @@ export default function Level8({ game, onComplete, onExit }) {
     </div>}
 
     {talk && <div className="l8-scene">
-      <button className="l8-bubble" onClick={() => line < talk.length - 1 ? setLine(line + 1) : go(NEXT[scene])}>
+      <button className="l8-bubble" onClick={handleTalkNext}>
         <span className="l8-face"><img src={who === "Liam" ? liam : face} alt="" /></span><span><b>{who}</b><br />{talk[line][1]}</span><i>▸</i>
       </button>
       <img className={"l8-actor left" + (who === hero ? " talking" : "")} src={face} alt={hero} />

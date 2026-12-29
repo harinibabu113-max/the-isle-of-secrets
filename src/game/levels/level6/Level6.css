@@ -342,26 +342,103 @@
 .l6-map-fragment { width: min(360px, 90vw); height: auto; }
 
 .l6-dialog-terminal {
+  width: min(820px, 100%);
+  margin: 0 auto;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  text-align: left;
+  background: #0c161ce8;
+  border: 1px solid #c9a45c;
+  border-radius: 14px;
+  padding: 12px 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+  font-family: Inter, system-ui, sans-serif;
+  color: #f1e6cc;
+}
+
+.l6-dialog-terminal.has-portrait {
+  border-radius: 60px 14px 14px 60px;
+  padding-left: 12px;
+}
+
+.l6-dialog-face {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #e0a860;
+  background: #22323a;
+  flex: none;
+  display: block;
+}
+
+.l6-dialog-face img {
   width: 100%;
-  background: rgba(12, 15, 17, 0.92);
-  border: 1px solid var(--l6-gold);
-  border-radius: 8px;
-  padding: 18px 22px;
-  box-shadow: 0 0 24px rgba(216, 177, 90, 0.15), 0 18px 40px rgba(0, 0, 0, 0.65);
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transform: scale(1.5);
+  transform-origin: top;
+}
+
+.l6-dialog-content {
+  flex: 1;
+  min-width: 0;
 }
 
 .l6-dialog-head {
   display: flex;
   justify-content: space-between;
-  color: var(--l6-gold);
-  border-bottom: 1px solid var(--l6-border);
-  padding-bottom: 6px;
-  margin-bottom: 12px;
+  align-items: center;
+  color: #efd9a8;
+  border-bottom: 1px solid rgba(201, 164, 92, 0.35);
+  padding-bottom: 4px;
+  margin-bottom: 8px;
 }
 
-.l6-dialog-head h2 { font-size: 14px; letter-spacing: 0.1em; }
-.l6-dialog-text { margin: 0 0 18px; font-size: 15px; min-height: 48px; color: #f1ecdf; }
-.l6-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.l6-dialog-head h2 {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  color: #efd9a8;
+}
+
+.l6-dialog-head span {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.l6-dialog-text {
+  margin: 0 0 12px;
+  font-size: 17px;
+  line-height: 1.5;
+  min-height: 44px;
+  color: #f1e6cc;
+}
+
+.l6-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 700px) {
+  .l6-dialog-terminal.has-portrait {
+    border-radius: 14px;
+    gap: 10px;
+  }
+
+  .l6-dialog-face {
+    width: 64px;
+    height: 64px;
+  }
+
+  .l6-dialog-text {
+    font-size: 15px;
+  }
+}
 
 /* Scene & Hotspots */
 .l6-scene {

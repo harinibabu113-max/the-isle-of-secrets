@@ -66,11 +66,12 @@
 .inventory button:hover span, .inventory button.on span { opacity: 1; }
 .drag-ghost { position: fixed; z-index: 90; width: 62px; height: 62px; margin: -31px; pointer-events: none; filter: drop-shadow(0 4px 8px #000); }
 
-.dialogue { position: absolute; z-index: 45; left: 50%; top: 66px; transform: translateX(-50%); width: min(660px, calc(100% - 20px)); display: flex; gap: 14px; align-items: center; text-align: left; padding: 10px 16px 10px 10px; border-radius: 60px 14px 14px 60px; border: 1px solid #d8b15a55; background: linear-gradient(90deg, #0d1517f5, #0d1517e0); box-shadow: 0 10px 30px #000a; animation: rise .25s ease-out; }
+.dialogue { position: absolute; z-index: 45; left: 50%; top: 66px; transform: translateX(-50%); width: min(820px, calc(100% - 20px)); display: flex; gap: 16px; align-items: center; text-align: left; padding: 12px 20px 12px 12px; border-radius: 60px 14px 14px 60px; border: 1px solid #c9a45c; background: #0c161ce8; color: #f1e6cc; box-shadow: 0 10px 30px #000a; animation: rise .25s ease-out; }
 .dialogue > span { flex: 1; min-width: 0; }
-.dialogue b { display: block; font: 700 13px "Isle Display", serif; letter-spacing: .12em; color: #d8b15a; }
-.dialogue em { font-style: normal; font-size: 16px; }
-.dialogue i { font-style: normal; opacity: .6; }
+.dialogue b { display: block; font: 700 16px "Isle Display", serif; letter-spacing: .06em; color: #efd9a8; margin-bottom: 2px; }
+.dialogue em { font-style: normal; font-size: 17px; line-height: 1.5; color: #f1e6cc; }
+.dialogue i { font-style: normal; opacity: .75; margin-left: auto; }
+.dialogue .portrait { border-color: #e0a860 !important; background-color: #22323a; }
 .portrait { flex: none; border-radius: 50%; border: 2px solid; background-repeat: no-repeat; background-color: #243234; }
 .portrait.mono { filter: grayscale(1) brightness(.8); }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, -10px); } }

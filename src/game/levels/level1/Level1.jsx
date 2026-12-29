@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import "./level1.css";
 import heroProfile from "./hero-profile.png";
+import { DialogueBox, useDialogue } from "../../shared/Dialogue.jsx";
+import { Portrait } from "../../shared/Character.jsx";
 
 /**
  * Level 1 — Landing Shore (The Treasure Hunt Begins)
@@ -47,6 +49,59 @@ const CHEST_SOCKETS = [
 const CHEST_TOKENS = ["B2", "SOUTH", "ANCHOR", "HARBOR", "D4", "NORTH"];
 
 const MAX_HINTS = 3;
+
+const L1_DIALOGUE = {
+  scene1: [
+    ["Liam", "Finally! After all those days of searching, we're actually here!"],
+    ["Maya", "This island looks nothing like the pictures we found. Are we sure this is the right place?"],
+    ["Arthur", "According to the old expedition records, this is where the treasure was last reported."],
+    ["hero", "Then let's stop wasting time. The sooner we find the clues, the sooner we'll find the treasure."],
+    ["Liam", "Hold on! There's something written on this old letter."],
+    ["Maya", "It looks like an ordinary letter. I don't see anything special."],
+    ["Arthur", "Sometimes, the most important information isn't visible at first glance."],
+    ["hero", "Let's examine it carefully."],
+  ],
+  p1Before: [
+    ["Liam", "There's something unusual about this letter. Maybe we're overlooking something."],
+    ["Maya", "What if the message isn't actually written on the surface?"],
+    ["Arthur", "Investigate it. There may be more to this letter than meets the eye."],
+  ],
+  p1After: [
+    ["hero", "I found it! There's a hidden message!"],
+    ["Liam", "Brilliant! It points us towards another location."],
+    ["Maya", "Looks like our journey is just getting started."],
+  ],
+  p2Before: [
+    ["Arthur", "This map seems incomplete. There are some strange markings around it."],
+    ["Liam", "Maybe they're coordinates?"],
+    ["Maya", "But how do we know which direction to follow?"],
+    ["hero", "Let's connect the markings and figure out where they lead."],
+  ],
+  p2After: [
+    ["hero", "I've got the coordinates!"],
+    ["Liam", "That's our next destination. Let's move!"],
+    ["Arthur", "Good work. But don't assume everything ahead will be this simple."],
+  ],
+  p3Before: [
+    ["Maya", "Wait! There's a chest buried beneath these old stones."],
+    ["Liam", "Finally! The treasure!"],
+    ["Arthur", "Don't get excited yet. It's locked."],
+    ["hero", "We've collected enough clues. There must be a way to open it."],
+  ],
+  p3After: [
+    ["hero", "It's open!"],
+    ["Liam", "But... there's no treasure inside?"],
+    ["Maya", "There's a document. Look at the symbol on it."],
+    ["Arthur", "This isn't a treasure record. It's pointing towards another place."],
+    ["hero", "Then that's where we're going next."],
+  ],
+  complete: [
+    ["Liam", "Well, that was unexpected!"],
+    ["Maya", "We came looking for treasure, but all we've found are more questions."],
+    ["Arthur", "Perhaps the treasure isn't as simple as we imagined."],
+    ["hero", "Whatever it is, we're going to find it."],
+  ],
+};
 
 const HINTS = {
   1: "Turn on the UV Lamp and read the glowing first letter of each indented line from top to bottom.",
@@ -286,6 +341,7 @@ function ChestSvg({ open }) {
 
 /* FRONT PAGE: title screen shown before the puzzles */
 function IntroScreen({ hero, onStart, onBack }) {
+  const cast = ["Arthur", "Liam", "Maya", hero];
   return (
     <main className="l1-intro" aria-labelledby="l1-intro-title">
       <div className="l1-intro-inner">
@@ -297,13 +353,15 @@ function IntroScreen({ hero, onStart, onBack }) {
           A cloudy beach where an old expedition crate waits.
         </p>
 
-        <div className="l1-intro-portrait">
-          <img
-            src={heroProfile}
-            alt={hero ? `${hero}, your explorer` : "Your explorer"}
-          />
+        <div className="l1-intro-cast" aria-label="Level 1 characters">
+          {cast.map((name) => (
+            <figure key={name} className="l1-intro-member">
+              <Portrait name={name} size={84} />
+              <figcaption>{name}</figcaption>
+            </figure>
+          ))}
         </div>
-        {hero && <p className="l1-intro-hero">Playing as {hero}</p>}
+        <p className="l1-intro-hero">Playing as {hero}</p>
 
         <button type="button" className="l1-intro-start" onClick={onStart}>
           Step inside
@@ -317,6 +375,9 @@ function IntroScreen({ hero, onStart, onBack }) {
 }
 
 export default function Level1({ hero, onComplete, onBack }) {
+  const resolvedHero = hero === "Lara" ? "Lara" : "Ethan";
+  const dialogue = useDialogue(resolvedHero);
+
   // Front page is shown first; "Step inside" starts the puzzles
   const [showIntro, setShowIntro] = useState(true);
 
@@ -389,6 +450,10 @@ export default function Level1({ hero, onComplete, onBack }) {
         type: "success",
         text: "Verified: NORTH. Clue logged — proceed to Puzzle 2 to investigate the expedition photographs.",
       });
+      dialogue.say(
+        [...L1_DIALOGUE.p1After, ...L1_DIALOGUE.p2Before],
+        () => setActivePuzzle(2)
+      );
     } else {
       setP1Feedback({
         type: "error",
@@ -431,6 +496,10 @@ export default function Level1({ hero, onComplete, onBack }) {
         type: "success",
         text: "Coordinate D4 confirmed! Route traced: C1 → B1 → B4 → D4. You unearthed an encrypted brass plate (DQFKRU).",
       });
+      dialogue.say(
+        [...L1_DIALOGUE.p2After, ...L1_DIALOGUE.p3Before],
+        () => setActivePuzzle(3)
+      );
     } else {
       setP2Feedback({
         type: "error",
@@ -495,7 +564,10 @@ export default function Level1({ hero, onComplete, onBack }) {
         type: "success",
         text: "The three tumblers align and the treasure chest springs open! Level 1 complete.",
       });
-      triggerComplete();
+      dialogue.say(
+        [...L1_DIALOGUE.p3After, ...L1_DIALOGUE.complete],
+        () => triggerComplete()
+      );
     } else {
       setP3Feedback({
         type: "error",
@@ -521,8 +593,11 @@ export default function Level1({ hero, onComplete, onBack }) {
   if (showIntro) {
     return (
       <IntroScreen
-        hero={hero}
-        onStart={() => setShowIntro(false)}
+        hero={resolvedHero}
+        onStart={() => {
+          setShowIntro(false);
+          dialogue.say([...L1_DIALOGUE.scene1, ...L1_DIALOGUE.p1Before]);
+        }}
         onBack={onBack}
       />
     );
@@ -530,6 +605,11 @@ export default function Level1({ hero, onComplete, onBack }) {
 
   return (
     <main className="l1-container" aria-labelledby="l1-title">
+      {dialogue.line && (
+        <div className="l1-dialogue-overlay">
+          <DialogueBox dialogue={dialogue} />
+        </div>
+      )}
       <header className="l1-header">
         <div className="l1-heading">
           <p className="l1-kicker">Level 1 · The Treasure Hunt Begins</p>

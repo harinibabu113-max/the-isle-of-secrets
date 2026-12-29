@@ -1,4 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
+const DIALOGUE_AUTO_MS = 5500;
+
 export function Chapter({ hero, img, onEnter, onBack }) {
   return <div className="l7-full l7-chapter">
     <small>Chapter VII</small><h1>The Reunion</h1>
@@ -11,12 +13,43 @@ export function Chapter({ hero, img, onEnter, onBack }) {
 
 export function Talk({ hero, heroImg, liamImg, story, line, onNext }) {
   const { who, text } = story[line];
-  const next = useRef(onNext);
-  next.current = onNext;
-  /* moves on by itself after 5 seconds; a click restarts the count for the next line */
-  useEffect(() => { const t = setTimeout(() => next.current(), 5000); return () => clearTimeout(t); }, [line]);
+  const nextRef = useRef(onNext);
+  const timerRef = useRef(null);
+  const tokenRef = useRef(0);
+
+  useEffect(() => { nextRef.current = onNext; }, [onNext]);
+
+  const clearTimer = useCallback(() => {
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  // Auto-advance after 5.5s, stopping on the final line so it waits for manual click.
+  useEffect(() => {
+    clearTimer();
+    if (line >= story.length - 1) return undefined;
+    const myToken = ++tokenRef.current;
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null;
+      if (tokenRef.current !== myToken) return;
+      tokenRef.current += 1;
+      nextRef.current();
+    }, DIALOGUE_AUTO_MS);
+    return clearTimer;
+  }, [line, story.length, clearTimer]);
+
+  useEffect(() => clearTimer, [clearTimer]);
+
+  const handleNext = () => {
+    clearTimer();
+    tokenRef.current += 1;
+    nextRef.current();
+  };
+
   return <div className="l7-full l7-scene">
-    <button className="l7-bubble" onClick={onNext}>
+    <button className="l7-bubble" onClick={handleNext}>
       <span className="l7-face"><img src={who === "Liam" ? liamImg : heroImg} alt="" /></span>
       <span><b>{who}</b><br />{text}</span><i>▸</i>
     </button>

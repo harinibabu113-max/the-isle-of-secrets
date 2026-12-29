@@ -41,7 +41,7 @@ export default function ExpeditionMap({
   // Admin can access every level. Players follow normal progression.
   const open = adminReview || game.unlocked.includes(pick);
 
-  const testing = window.location.hash === "#test";
+ 
 
   const handleEnterLocation = () => {
     if (!open) return;
@@ -141,12 +141,6 @@ export default function ExpeditionMap({
             </button>
           ) : (
             <p>This location is locked. Complete Level {pick - 1} first.</p>
-          )}
-
-          {open && testing && (
-            <button onClick={() => onComplete(pick)}>
-              Mark complete (test)
-            </button>
           )}
 
           <p>{note}</p>

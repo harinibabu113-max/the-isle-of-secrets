@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
 import "./level2.css";
-import heroProfile from "./hero-profile.png";
+import arthurProfile from "../../landing/assets/arthur.png";
+import mayaProfile from "../../landing/assets/maya.png";
+import ethanProfile from "../../landing/assets/ethan.png";
+import laraProfile from "../../landing/assets/lara.png";
 import { DialogueBox, useDialogue } from "../../shared/Dialogue.jsx";
-import { Portrait } from "../../shared/Character.jsx";
 
 /**
  * Level 2 — Old Campsite (The First Disappearance)
@@ -333,8 +335,15 @@ function BootPrintSvg({ trackId }) {
 
 /* FRONT PAGE: title screen shown before the puzzles */
 function IntroScreen({ hero, onStart, onBack }) {
-  // Liam is missing in Level 2, so only Arthur, Maya, and the protagonist appear here.
-  const cast = ["Arthur", "Maya", hero];
+  const resolvedHero = hero === "Lara" ? "Lara" : "Ethan";
+  const heroProfile = resolvedHero === "Lara" ? laraProfile : ethanProfile;
+
+  const characters = [
+    { name: "Arthur", image: arthurProfile },
+    { name: resolvedHero, image: heroProfile },
+    { name: "Maya", image: mayaProfile },
+  ];
+
   return (
     <main className="l2-intro" aria-labelledby="l2-intro-title">
       <div className="l2-intro-inner">
@@ -343,18 +352,21 @@ function IntroScreen({ hero, onStart, onBack }) {
           Old Campsite
         </h1>
         <p className="l2-intro-sub">
-          Investigating together: {hero}, Maya &amp; Arthur. Liam is missing.
+          Investigating together: {resolvedHero}, Maya &amp; Arthur. Liam is missing.
         </p>
 
-        <div className="l2-intro-cast" aria-label="Level 2 characters">
-          {cast.map((name) => (
-            <figure key={name} className="l2-intro-member">
-              <Portrait name={name} size={84} />
-              <figcaption>{name}</figcaption>
-            </figure>
+        <div className="l2-character-profiles">
+          {characters.map((character) => (
+            <div className="l2-character-card" key={character.name}>
+              <div className="l2-character-portrait">
+                <img src={character.image} alt={character.name} />
+              </div>
+              <p>{character.name}</p>
+            </div>
           ))}
         </div>
-        <p className="l2-intro-hero">Playing as {hero}</p>
+
+        <p className="l2-intro-hero">Playing as {resolvedHero}</p>
 
         <button type="button" className="l2-intro-start" onClick={onStart}>
           Step inside
@@ -369,6 +381,7 @@ function IntroScreen({ hero, onStart, onBack }) {
 
 export default function Level2({ hero, onComplete, onBack }) {
   const resolvedHero = hero === "Lara" ? "Lara" : "Ethan";
+  const heroProfile = resolvedHero === "Lara" ? laraProfile : ethanProfile;
   const dialogue = useDialogue(resolvedHero);
 
   // Front page is shown first; "Step inside" starts the puzzles
@@ -650,7 +663,7 @@ export default function Level2({ hero, onComplete, onBack }) {
               <img className="l2-meta-avatar" src={heroProfile} alt="" />
             )}
             <p className="l2-meta">
-              {hero ? `Playing as ${hero} · ` : ""}
+              {hero ? `Playing as ${resolvedHero} · ` : ""}
               Investigating together: Ethan, Maya &amp; Arthur (Liam is missing)
             </p>
           </div>
@@ -1289,7 +1302,7 @@ export default function Level2({ hero, onComplete, onBack }) {
               {!p3TrackSolved ? (
                 <>
                   <p className="l2-panel-copy">
-                    <strong>Stage 3A:</strong> Select the boot print matching Liam&apos;s gear record (size 10, diagonal right-heel notch).
+                    <strong>Stage 3A:</strong> Select the boot print matching Liam's gear record (size 10, diagonal right-heel notch).
                   </p>
                   <div className="l2-slot">
                     <span className="l2-slot-label">Selected Track</span>
@@ -1307,7 +1320,7 @@ export default function Level2({ hero, onComplete, onBack }) {
               ) : (
                 <>
                   <p className="l2-panel-copy">
-                    <strong>Stage 3B:</strong> Put the 3 trail markers in chronological order and pick Liam&apos;s last known location.
+                    <strong>Stage 3B:</strong> Put the 3 trail markers in chronological order and pick Liam's last known location.
                   </p>
                   <div className="l2-slot">
                     <span className="l2-slot-label">Selected Route</span>

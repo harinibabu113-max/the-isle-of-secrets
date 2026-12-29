@@ -68,18 +68,10 @@ export const getIntroDialogue = (heroName) => [
   },
 ];
 
-export const getClosingDialogue = (heroName) => [
+export const getClosingDialogue = () => [
   {
     speaker: null,
-    text: `Beneath the lining of the photo sleeve lies a jagged, torn fragment of a map. ${heroName} pauses for a beat — that familiar voice still echoing faintly in memory — but chooses not to pursue it.`,
-  },
-  {
-    speaker: heroName,
-    text: "This tear matches an older chart... this fragment leads somewhere unmarked.",
-  },
-  {
-    speaker: null,
-    text: "The map fragment takes over every thought. Nothing else in the room matters now.",
+    text: "You have got a reward.",
   },
 ];
 

@@ -109,7 +109,7 @@ const L1_DIALOGUE = {
 const HINTS = {
   1: "Turn on the UV Lamp and read the glowing first letter of each indented line from top to bottom.",
   2: "Look at Photo 4 (12:15 PM) for an item meant for darkness. On the grid: C1 → 1 North (B1) → 3 East (B4) → 2 South.",
-  3: "Photo 4's tally 'III' means shift back by 3 to decode DQFKRU, then place your three verified clues from Puzzles 1, 2, and 3 into the chest.",
+  3: "Photo 4's tally '-1' means reduce the photo number by 1 to decode DQFKRU, then place your three verified clues from Puzzles 1, 2, and 3 into the chest.",
 };
 
 function decodeCaesar(text, shift) {
@@ -889,7 +889,7 @@ export default function Level1({ hero, onComplete, onBack }) {
                       <div>
                         <p className="l1-slot-label">Hidden Card Behind Photo 4</p>
                         <p className="l1-direction-text">
-                          Start at <strong>C1</strong>. Follow Puzzle 1&apos;s direction (<strong>1 square</strong>), then move <strong>3 squares East</strong>, then <strong>2 squares South</strong>.
+                          Start at <strong>C1</strong>. Follow Puzzle 1&apos;s direction (<strong>1 square North</strong>), then move <strong>3 squares East</strong>, then <strong>2 squares South</strong>.
                         </p>
                       </div>
                       <div className="l1-compass" aria-label="Compass directions">
@@ -975,7 +975,7 @@ export default function Level1({ hero, onComplete, onBack }) {
                         ))}
                       </div>
                       <p className="l1-stage-muted">
-                        Photo 4 Tally Mark: <strong>III</strong>
+                        Photo 4 Tally Mark: <strong>-1</strong>
                       </p>
                     </div>
 

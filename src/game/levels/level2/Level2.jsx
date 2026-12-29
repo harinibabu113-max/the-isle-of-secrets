@@ -960,8 +960,7 @@ export default function Level2({ hero, onComplete, onBack }) {
                     <div className="l2-ref-banner">
                       <span className="l2-slot-label">Liam&apos;s Gear Record (from Puzzle 1)</span>
                       <p>
-                        <strong>Size 10</strong> · Deep tread with a{" "}
-                        <strong>diagonal notch across the right heel</strong>.
+                        <strong>Size 10</strong> 
                       </p>
                     </div>
 
@@ -1208,7 +1207,7 @@ export default function Level2({ hero, onComplete, onBack }) {
                       value={passwordInput}
                       disabled={p1Solved}
                       onChange={(e) => setPasswordInput(e.target.value)}
-                      placeholder="Format: WORDHHMM"
+                      placeholder="Format: WORD"
                       autoComplete="off"
                     />
                     <button

@@ -357,102 +357,41 @@
 }
 
 .l5-dialog-terminal {
-  width: min(820px, 100%);
-  margin: 0 auto;
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  text-align: left;
-  background: #0c161ce8;
-  border: 1px solid #c9a45c;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
-  border-radius: 14px;
-  padding: 12px 20px;
-  font-family: Inter, system-ui, sans-serif;
-  color: #f1e6cc;
-}
-
-.l5-dialog-terminal.has-portrait {
-  border-radius: 60px 14px 14px 60px;
-  padding-left: 12px;
-}
-
-.l5-dialog-face {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 2px solid #e0a860;
-  background: #22323a;
-  flex: none;
-  display: block;
-}
-
-.l5-dialog-face img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  transform: scale(1.5);
-  transform-origin: top;
-}
-
-.l5-dialog-content {
-  flex: 1;
-  min-width: 0;
+  background: rgba(9, 16, 13, 0.92);
+  border: 1px solid var(--l5-gold);
+  box-shadow: 0 0 24px rgba(216, 177, 90, 0.16), 0 18px 40px rgba(0, 0, 0, 0.65);
+  border-radius: 8px;
+  padding: 18px 22px;
 }
 
 .l5-dialog-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #efd9a8;
-  border-bottom: 1px solid rgba(201, 164, 92, 0.35);
-  padding-bottom: 4px;
-  margin-bottom: 8px;
+  color: var(--l5-gold);
+  border-bottom: 1px solid var(--l5-border);
+  padding-bottom: 6px;
+  margin-bottom: 12px;
 }
 
 .l5-dialog-head h2 {
   margin: 0;
-  font-family: Cinzel, Georgia, serif;
-  font-size: 16px;
-  letter-spacing: 0.06em;
-  color: #efd9a8;
-}
-
-.l5-dialog-head span {
-  font-size: 12px;
-  opacity: 0.75;
+  font-size: 14px;
+  letter-spacing: 0.1em;
 }
 
 .l5-dialog-text {
-  margin: 0 0 12px;
-  font-size: 17px;
-  line-height: 1.5;
-  min-height: 44px;
-  color: #f1e6cc;
+  margin: 0 0 18px;
+  font-size: 15px;
+  min-height: 48px;
+  color: #edf5ef;
 }
 
 .l5-dialog-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-}
-
-@media (max-width: 700px) {
-  .l5-dialog-terminal.has-portrait {
-    border-radius: 14px;
-    gap: 10px;
-  }
-
-  .l5-dialog-face {
-    width: 64px;
-    height: 64px;
-  }
-
-  .l5-dialog-text {
-    font-size: 15px;
-  }
 }
 
 /* Scene */
@@ -1301,3 +1240,138 @@
   object-fit: cover;
   object-position: center center;
 }
+
+/* Level 5 dialogue box */
+@font-face {
+  font-family: "L5 Cinzel";
+  src: url("./assets/fonts/cinzel-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "L5 Inter";
+  src: url("./assets/fonts/inter-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+.l5-root .l5-story-box { width: min(760px, 100%); }
+
+.l5-root .l5-dialog-terminal {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 150px;
+  padding: 8px 18px 12px 48px;
+  text-align: left;
+  background: rgba(14, 26, 30, 0.95);
+  border: 1px solid rgba(216, 177, 90, 0.75);
+  border-radius: 72px 16px 16px 72px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+.l5-root .l5-dialog-terminal.has-portrait { padding-left: 124px; }
+
+.l5-root .l5-dialog-avatar {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 96px;
+  height: 96px;
+}
+.l5-root .l5-dialog-avatar img,
+.l5-root .l5-dialog-avatar .l5-actor-fallback {
+  display: block;
+  box-sizing: border-box;
+  width: 96px;
+  height: 96px;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #d8a95a;
+  background: #22323a;
+  filter: none;
+}
+
+.l5-root .l5-dialog-head {
+  margin: 0 0 7px;
+  padding: 0 0 3px;
+  border-bottom: 1px solid rgba(216, 177, 90, 0.3);
+}
+.l5-root .l5-dialog-head h2 {
+  margin: 0;
+  font-family: "L5 Cinzel", "Cinzel", Georgia, serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: 0.07em;
+  text-transform: none;
+  color: #eadbab;
+}
+.l5-root .l5-dialog-head span {
+  font-family: "L5 Inter", "Inter", system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #a99f80;
+}
+.l5-root .l5-dialog-text {
+  margin: 0 0 13px;
+  min-height: 52px;
+  font-family: "L5 Inter", "Inter", system-ui, sans-serif;
+  font-size: 17.5px;
+  font-weight: 500;
+  line-height: 25.6px;
+  letter-spacing: normal;
+  text-align: left;
+  color: #efe6cf;
+}
+.l5-root .l5-dialog-actions { gap: 11px; }
+
+@media (max-width: 520px) {
+  .l5-root .l5-dialog-terminal { border-radius: 36px 14px 14px 36px; padding-left: 22px; }
+  .l5-root .l5-dialog-terminal.has-portrait { padding-left: 88px; }
+  .l5-root .l5-dialog-avatar { left: 10px; }
+  .l5-root .l5-dialog-avatar,
+  .l5-root .l5-dialog-avatar img,
+  .l5-root .l5-dialog-avatar .l5-actor-fallback { width: 66px; height: 66px; }
+}
+
+/* Dialogue scene: box on top, characters standing below */
+.l5-root.is-story .l5-bg-img { filter: blur(7px) brightness(0.55); transform: scale(1.04); }
+.l5-root.is-story .l5-scanlines { display: none; }
+.l5-root .l5-stage { position: fixed; inset: 0; z-index: 20; overflow: hidden; cursor: pointer; }
+.l5-root .l5-talk {
+  position: absolute; top: 4vh; left: 50%; transform: translateX(-50%);
+  width: min(1024px, calc(100% - 24px)); min-height: 150px;
+  display: flex; align-items: center; gap: 20px; padding: 12px 64px 12px 22px;
+  background: rgba(14, 24, 30, 0.94); border: 1px solid rgba(216, 169, 90, 0.8);
+  border-radius: 75px 16px 16px 75px;
+  font-family: "L5 Inter", "Inter", system-ui, sans-serif; color: #efe6cf;
+}
+.l5-root .l5-talk-avatar, .l5-root .l5-talk-avatar > * {
+  flex: none; width: 122px; height: 122px; border-radius: 50%;
+}
+.l5-root .l5-talk-avatar > * {
+  display: block; object-fit: cover; border: 2px solid #d8a95a; background: #22323a; filter: none;
+}
+.l5-root .l5-talk h2 { margin: 0; font-size: 22px; line-height: 28px; }
+.l5-root .l5-talk p { margin: 0; font-size: 21px; font-weight: 600; line-height: 27px; }
+.l5-root .l5-talk:not(.has-portrait) { padding-left: 56px; }
+.l5-root .l5-talk-next { position: absolute; right: 26px; top: 50%; transform: translateY(-50%); }
+
+.l5-root .l5-sprite { position: absolute; bottom: 2vh; height: min(62vh, 620px); width: auto; transition: filter 0.3s; }
+.l5-root .l5-sprite.is-left { left: 14%; }
+.l5-root .l5-sprite.is-right { right: 14%; }
+.l5-root .l5-stage .is-quiet { filter: brightness(0.6); }
+
+@media (max-width: 620px) {
+  .l5-root .l5-talk { gap: 12px; padding: 12px 30px 12px 10px; border-radius: 40px 14px 14px 40px; }
+  .l5-root .l5-talk-avatar, .l5-root .l5-talk-avatar > * { width: 68px; height: 68px; }
+  .l5-root .l5-talk:not(.has-portrait) { padding-left: 22px; }
+  .l5-root .l5-talk h2 { font-size: 17px; line-height: 22px; }
+  .l5-root .l5-talk p { font-size: 15px; line-height: 21px; }
+  .l5-root .l5-talk-next { right: 12px; }
+  .l5-root .l5-sprite { height: 52vh; }
+  .l5-root .l5-sprite.is-left { left: 4%; }
+  .l5-root .l5-sprite.is-right { right: 4%; }
+  }

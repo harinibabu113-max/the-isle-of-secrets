@@ -250,7 +250,7 @@ export default function Level4({ hero, sandbox = false, onExit, onFinish }) {
           <h1>Communication Centre</h1>
           <p>The corridor from the laboratory ends at a room that still draws power from somewhere.</p>
           <div className="faces">{[hero, "Maya", "Arthur"].map((n) => <Portrait key={n} name={n} size={88} />)}</div>
-          <button className="plain main" onClick={enter}>Go in</button>
+          <button className="plain main" onClick={enter}>Step Inside</button>
           <button className="plain" onClick={onExit}>Back to the map</button>
         </div>
       )}

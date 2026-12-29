@@ -99,3 +99,125 @@
   margin: 0;
   font-weight: 600;
 }
+
+/* ===== Page, intro and puzzle styles ===== */
+
+.l2-intro, .l2-container {
+  --gold: #d8b15a; --cream: #f3ead3; --soft: #b9c2b4; --ok: #6fd68f;
+  --panel: rgba(16, 27, 25, 0.9); --line: rgba(216, 177, 90, 0.35);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100vh;
+  color: var(--cream);
+  background: linear-gradient(rgba(6, 12, 14, 0.6), rgba(6, 12, 14, 0.82)),
+    url("./level2-bg.jpg") center / cover fixed #0d1716;
+  font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+.l2-intro *, .l2-container * { box-sizing: border-box; }
+.l2-intro p, .l2-container p { margin: 0; }
+.l2-intro h1, .l2-container h1, .l2-container h2 {
+  margin: 0; color: var(--cream); font-family: Cinzel, Georgia, serif; line-height: 1.25;
+}
+
+/* Intro */
+.l2-intro { display: grid; place-items: center; padding: 24px; text-align: center; }
+.l2-intro-inner { width: min(760px, 100%); padding: 32px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.l2-intro .l2-intro-title { font-size: 46px; margin: 6px 0 10px; }
+.l2-intro-kicker, .l2-kicker, .l2-slot-label, .l2-clue-label { display: block; color: var(--gold); font-size: 13px; font-weight: 600; }
+.l2-intro-sub, .l2-intro-hero { color: var(--soft); }
+.l2-intro-hero { margin-bottom: 14px !important; }
+
+/* Buttons and inputs */
+.l2-intro button, .l2-btn, .l2-tool-btn, .l2-step-btn, .l2-pair-btn, .l2-order-btn, .l2-route-btn {
+  font: inherit; color: var(--cream); background: #22362f;
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer;
+}
+.l2-intro button { margin: 4px 6px; padding: 10px 22px; }
+.l2-intro .l2-intro-start, .l2-btn-primary { background: var(--gold); color: #17120a; font-weight: 700; }
+.l2-container button:hover:not(:disabled), .l2-intro button:hover { filter: brightness(1.15); }
+.l2-container button:focus-visible, .l2-intro button:focus-visible, .l2-input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.l2-container button:disabled { opacity: 0.45; cursor: not-allowed; }
+.l2-step-btn.is-active, .l2-tool-btn.is-active, .l2-pair-btn.is-active { border-color: var(--gold); background: #4a4123; }
+.l2-step-btn.is-solved { border-color: var(--ok); }
+.l2-input { width: 100%; padding: 10px 12px; font: 16px Consolas, monospace; color: var(--cream); background: #08100f; border: 1px solid var(--line); border-radius: 8px; }
+
+/* Layout */
+.l2-container { padding: 18px; text-align: left; }
+.l2-header, .l2-body { max-width: 1240px; margin: 0 auto 16px; }
+.l2-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; padding: 14px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.l2-container .l2-title { font-size: 28px; }
+.l2-meta-row, .l2-nav, .l2-steps, .l2-workbench-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.l2-meta-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: top; border: 2px solid var(--gold); }
+.l2-meta { color: var(--soft); }
+.l2-body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.l2-scene { grid-column: 1; min-width: 0; }
+.l2-dialogue { grid-column: 1; }
+.l2-panel { grid-column: 2; grid-row: 1 / span 2; }
+.l2-stage, .l2-dialogue, .l2-panel { padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.l2-dialogue { margin-top: 16px; }
+.l2-workspace, .l2-track-stage, .l2-trail-stage, .l2-journal-box, .l2-gear-layout, .l2-panel, .l2-panel-block, .l2-form, .l2-complete-card { display: flex; flex-direction: column; gap: 12px; }
+.l2-container .l2-workspace-title, .l2-container .l2-complete-title { font-size: 23px; margin-top: 8px; }
+.l2-container .l2-panel-title, .l2-container .l2-section-title { font-size: 18px; }
+.l2-badge, .l2-hint-pill { display: inline-block; align-self: flex-start; padding: 3px 10px; font-size: 12px; color: var(--gold); border: 1px solid var(--line); border-radius: 999px; }
+.l2-stage-muted, .l2-inspect-detail, .l2-pair-note, .l2-next-desc, .l2-complete-sub { color: var(--soft); }
+
+/* Shared boxes */
+.l2-inspect-box, .l2-payload-card, .l2-workbench, .l2-journal-note, .l2-ref-banner, .l2-timeline-wrap, .l2-route-wrap, .l2-hint-box, .l2-slot, .l2-mini-clue, .l2-clue-chip, .l2-reward-chip, .l2-next-box {
+  padding: 12px; background: rgba(5, 12, 11, 0.6); border: 1px solid var(--line); border-radius: 10px;
+}
+.l2-clue-row, .l2-terminal-clues, .l2-reward-grid, .l2-slots-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 8px; }
+.l2-clue-chip.is-found { border-color: var(--ok); }
+
+/* Puzzle 1: gear and terminal */
+.l2-gear-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.l2-gear-card, .l2-track-card { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; font: inherit; color: var(--cream); background: #172824; border: 2px solid transparent; border-radius: 10px; cursor: pointer; }
+.l2-gear-svg { width: 100%; max-width: 170px; height: auto; }
+.l2-boot-svg { width: 100%; max-width: 110px; height: auto; }
+.l2-gear-tag { font-size: 12px; color: var(--gold); }
+.l2-gear-card.is-inspected, .l2-track-card.is-selected { border-color: var(--gold); }
+.l2-gear-card.is-tagged { border-color: var(--ok); background: #1d3b2b; }
+.l2-inspect-title { font-size: 17px; font-weight: 700; }
+.l2-inspect-box .l2-tool-btn { margin-top: 10px; }
+.l2-terminal { overflow: hidden; background: #040b09; border: 1px solid #2d5a45; border-radius: 10px; font-family: Consolas, monospace; }
+.l2-terminal-bar { padding: 7px 12px; background: #10241c; color: var(--soft); }
+.l2-terminal-body { padding: 12px; color: #9df0b8; overflow-wrap: anywhere; }
+
+/* Puzzle 2: journal */
+.l2-payload-code { margin: 6px 0 !important; font: 18px Consolas, monospace; color: #9df0b8; overflow-wrap: anywhere; }
+.l2-workbench-row { margin: 8px 0; }
+.l2-workbench-row .l2-input { flex: 1; min-width: 180px; width: auto; }
+.l2-workbench-out { font-family: Consolas, monospace; overflow-wrap: anywhere; }
+.l2-letter-tiles { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.l2-tile { min-width: 28px; padding: 5px 0; text-align: center; font: 700 16px Consolas, monospace; color: #17120a; background: #e8d9ae; border-radius: 5px; }
+.l2-atbash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; }
+.l2-atbash-grid .l2-pair-btn { padding: 6px; }
+
+/* Puzzle 3: footprints and route */
+.l2-track-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.l2-order-slot { display: flex; flex-direction: column; gap: 6px; text-align: center; border: 1px dashed var(--line); border-radius: 8px; padding: 8px; }
+.l2-order-slot.is-filled { border-style: solid; border-color: var(--gold); }
+.l2-order-head { font-size: 12px; color: var(--soft); }
+.l2-marker-tray { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.l2-marker-token { font: inherit; padding: 7px 14px; color: #17120a; background: #e8d9ae; border: 2px solid transparent; border-radius: 999px; cursor: pointer; }
+.l2-marker-token.is-selected { border-color: var(--ok); }
+.l2-route-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 8px; }
+.l2-route-svg { width: 100%; height: auto; background: #172824; border-radius: 8px; }
+.l2-route-buttons { display: flex; flex-direction: column; gap: 8px; }
+.l2-route-btn.is-selected { border-color: var(--gold); background: #4a4123; }
+
+/* Feedback, hints, completion */
+.l2-feedback { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); }
+.l2-feedback-success { border-color: var(--ok); background: #173a27; }
+.l2-feedback-error { border-color: #e2705f; background: #43201c; }
+.l2-hint-head { display: flex; justify-content: space-between; gap: 8px; }
+.l2-hint-text { margin: 8px 0 !important; }
+.l2-hint-trigger { width: 100%; margin-top: 8px; }
+.l2-next-title { font-size: 19px; font-weight: 700; }
+
+@media (max-width: 900px) {
+  .l2-body { grid-template-columns: minmax(0, 1fr); }
+  .l2-panel { grid-column: 1; grid-row: auto; }
+}
+@media (max-width: 560px) {
+  .l2-gear-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

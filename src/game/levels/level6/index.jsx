@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
-  ArrowLeft,
   Binary,
   Camera,
   ChevronRight,
@@ -13,7 +12,6 @@ import {
   Lightbulb,
   Link2,
   Lock,
-  Map,
   ShieldCheck,
   X,
 } from "lucide-react";
@@ -37,8 +35,15 @@ import Stage2HashChain from "./Stage2HashChain.jsx";
 import Stage3HiddenMessage from "./Stage3HiddenMessage.jsx";
 import Stage4Archive from "./Stage4Archive.jsx";
 import "./Level6.css";
+
+const DIALOGUE_MS = 4500; // each line stays this long, then advances
+import RecordingRoom from "./RecordingRoom.jsx";
+import ethanHead from "./assets/ethan_head.png";
+import laraHead from "./assets/lara_head.png";
 import laraPortrait from "./assets/lara.png";
 import ethanPortrait from "./assets/ethan.png";
+
+const HEADS = { Lara: laraHead, Ethan: ethanHead };
 
 const PROTAGONISTS = {
   Lara: laraPortrait,
@@ -105,57 +110,6 @@ const WINDOW_TITLES = [
   "CONSOLE // STAGE_4_ARCHIVE",
 ];
 
-function TornMapFragment() {
-  return (
-    <svg
-      viewBox="0 0 360 220"
-      className="l6-map-fragment"
-      role="img"
-      aria-label="Torn map fragment"
-    >
-      <defs>
-        <filter id="l6-paper-shadow" x="-10%" y="-10%" width="120%" height="125%">
-          <feDropShadow dx="0" dy="8" stdDeviation="8" floodColor="#000" floodOpacity="0.55" />
-        </filter>
-      </defs>
-      <path
-        d="M28 34 L142 22 L192 38 L266 18 L324 44 L310 86 L336 130 L282 178 L236 164 L182 198 L122 176 L58 192 L34 140 L18 86 Z"
-        fill="#e3d4ae"
-        stroke="#8c723f"
-        strokeWidth="2.5"
-        filter="url(#l6-paper-shadow)"
-      />
-      <path
-        d="M66 132 Q108 98 158 112 T248 84 L286 76"
-        fill="none"
-        stroke="#5a4326"
-        strokeWidth="2.5"
-        strokeDasharray="6 5"
-      />
-      <circle cx="286" cy="76" r="10" fill="none" stroke="#8e2c24" strokeWidth="2.5" />
-      <path d="M280 70 L292 82 M292 70 L280 82" stroke="#8e2c24" strokeWidth="2.5" />
-      <path
-        d="M78 72 L106 54 L132 76 M102 68 L122 48 L148 72"
-        fill="none"
-        stroke="#75613e"
-        strokeWidth="1.8"
-      />
-      <path
-        d="M174 146 L220 146 M197 123 L197 169"
-        stroke="#75613e"
-        strokeWidth="1.4"
-        opacity="0.7"
-      />
-      <circle cx="197" cy="146" r="16" fill="none" stroke="#75613e" strokeWidth="1.4" opacity="0.7" />
-      <text x="197" y="119" textAnchor="middle" fill="#5a4326" fontSize="11" fontWeight="700">
-        N
-      </text>
-      <text x="72" y="164" fill="#5a4326" fontSize="11" fontFamily="monospace" opacity="0.8">
-        FRAG. IV / UNMARKED
-      </text>
-    </svg>
-  );
-}
 
 export default function Level6({ game, onComplete, onExit }) {
   const heroName = resolveProtagonist(game?.hero);
@@ -230,6 +184,33 @@ export default function Level6({ game, onComplete, onExit }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [openWindow, grantedVisible]);
 
+  // Level lock (starts at GO IN): browser Back cannot leave the level, and refresh/close asks first.
+  // Both listeners are removed when the level unmounts after completion.
+  const isLocked = phase !== "cast";
+
+  useEffect(() => {
+    if (!isLocked) return;
+    const levelUrl = window.location.href;
+    const levelState = { ...window.history.state, l6Lock: true };
+    if (!window.history.state?.l6Lock) {
+      window.history.pushState(levelState, "", levelUrl);
+    }
+    const onPopState = (e) => {
+      e.stopImmediatePropagation(); // keep the host router from opening the map
+      window.history.pushState(levelState, "", levelUrl);
+    };
+    const onBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("popstate", onPopState, true);
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => {
+      window.removeEventListener("popstate", onPopState, true);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+    };
+  }, [isLocked]);
+
   const currentStage = STAGE_META[stageIndex];
   const sceneObjects = SCENE_OBJECTS_BY_STAGE[stageIndex];
 
@@ -288,53 +269,31 @@ export default function Level6({ game, onComplete, onExit }) {
   const activeDialogue = phase === "reward" ? closingLines : introLines;
   const activeLine = activeDialogue[Math.min(lineIndex, activeDialogue.length - 1)];
   const inDialogue = phase === "intro" || phase === "reward";
-  const dialogTimerRef = useRef(null);
-  const dialogTokenRef = useRef(0);
-
-  const clearDialogTimer = useCallback(() => {
-    if (dialogTimerRef.current !== null) {
-      clearTimeout(dialogTimerRef.current);
-      dialogTimerRef.current = null;
-    }
-  }, []);
-
-  useEffect(() => {
-    clearDialogTimer();
-    if (!inDialogue || lineIndex >= activeDialogue.length - 1) return undefined;
-    const myToken = ++dialogTokenRef.current;
-    dialogTimerRef.current = setTimeout(() => {
-      dialogTimerRef.current = null;
-      if (dialogTokenRef.current !== myToken) return;
-      dialogTokenRef.current += 1;
-      setLineIndex((i) => Math.min(i + 1, activeDialogue.length - 1));
-    }, 5500);
-    return clearDialogTimer;
-  }, [inDialogue, lineIndex, activeDialogue.length, clearDialogTimer]);
-
-  useEffect(() => clearDialogTimer, [clearDialogTimer]);
+  const levelCompletedRef = useRef(false);
 
   const handleDialogueContinue = () => {
-    clearDialogTimer();
-    dialogTokenRef.current += 1;
     if (lineIndex < activeDialogue.length - 1) {
       setLineIndex((i) => i + 1);
     } else if (phase === "intro") {
       setPhase("play");
-    } else {
+    } else if (!levelCompletedRef.current) {
+      levelCompletedRef.current = true; // a click and the timer must not both complete the level
       onComplete?.(LEVEL6_ID);
     }
   };
 
-  const handleDialogueSkip = () => {
-    clearDialogTimer();
-    dialogTokenRef.current += 1;
-    setPhase("play");
-  };
+  // Auto-advance the dialogue. The timer restarts on every new line, including after a click.
+  const dialogueNextRef = useRef(handleDialogueContinue);
+  dialogueNextRef.current = handleDialogueContinue;
 
-  const handleDialogueBoxClick = (e) => {
-    if (e.target.closest("button")) return;
-    handleDialogueContinue();
-  };
+  useEffect(() => {
+    if (!inDialogue) return undefined;
+    const id = window.setTimeout(() => dialogueNextRef.current(), DIALOGUE_MS);
+    return () => window.clearTimeout(id);
+  }, [inDialogue, phase, lineIndex, activeLine.text]);
+
+  const isEntering = phase === "intro" && lineIndex === 0;
+  const heroArt = PROTAGONISTS[heroName] || ethanPortrait;
 
   const alertBarsLit = Math.min(MAX_HUD_BARS, wrongAttempts);
   const unlockedHintCount = Math.min(3, wrongAttempts + 1);
@@ -373,13 +332,10 @@ export default function Level6({ game, onComplete, onExit }) {
         <div className="l6-scanlines" />
       </div>
 
-      {/* Top HUD */}
+      {/* Top HUD (hidden during dialogue) */}
+      {!inDialogue && (
       <header className="l6-hud">
         <div className="l6-hud-left">
-          <button type="button" className="l6-hud-btn" onClick={() => onExit?.()}>
-            <ArrowLeft size={15} aria-hidden="true" />
-            <span>MAP</span>
-          </button>
           <div className="l6-hud-title">
             <span className="l6-hud-tag">LEVEL 06</span>
             <h1>THE VOICE BENEATH</h1>
@@ -441,6 +397,7 @@ export default function Level6({ game, onComplete, onExit }) {
           )}
         </div>
       </header>
+      )}
 
       {phase === "cast" ? (
         <main className="l6-cast-layer">
@@ -460,80 +417,43 @@ export default function Level6({ game, onComplete, onExit }) {
                 setPhase("intro");
               }}
             >
-              <span>GO IN</span>
+              <span>Step Inside</span>
+            </button>
+            <button
+              type="button"
+              className="l6-btn l6-btn-ghost l6-cast-back"
+              onClick={() => onExit?.()}
+            >
+              <span>BACK TO MAP</span>
             </button>
           </div>
         </main>
-      ) : phase === "intro" || phase === "reward" ? (
-        <main className="l6-story-layer">
-          <div className="l6-story-box">
-            {phase === "reward" && (
-              <div className="l6-reward-showcase">
-                <span className="l6-reward-tag">
-                  <Map size={14} aria-hidden="true" /> REWARD: TORN MAP FRAGMENT
-                </span>
-                <TornMapFragment />
-              </div>
-            )}
-
-            <section
-              className={`l6-dialog-terminal${activeLine.speaker ? " has-portrait" : ""}`}
-              aria-live="polite"
-              onClick={handleDialogueBoxClick}
-            >
-              {activeLine.speaker && (() => {
-                const key = Object.keys(PROTAGONISTS).find(
-                  (k) => k.toLowerCase() === String(activeLine.speaker).trim().toLowerCase()
-                );
-                const src = key ? PROTAGONISTS[key] : null;
-                return src ? (
-                  <span className="l6-dialog-face">
-                    <img src={src} alt="" />
-                  </span>
-                ) : null;
-              })()}
-              <div className="l6-dialog-content">
-                <div className="l6-dialog-head">
-                  <h2>{activeLine.speaker || "RECORDING ROOM"}</h2>
-                  <span>
-                    {lineIndex + 1}/{activeDialogue.length}
-                  </span>
-                </div>
-                <p className="l6-dialog-text">
-                  <TypingText
-                    key={`${phase}-${lineIndex}`}
-                    text={activeLine.text}
-                    speed={16}
-                  />
-                </p>
-                <div className="l6-dialog-actions">
-                  {phase === "intro" && (
-                    <button
-                      type="button"
-                      className="l6-btn l6-btn-ghost"
-                      onClick={handleDialogueSkip}
-                    >
-                      SKIP
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="l6-btn l6-btn-primary"
-                    onClick={handleDialogueContinue}
-                  >
-                    <span>
-                      {lineIndex < activeDialogue.length - 1
-                        ? "CONTINUE"
-                        : phase === "intro"
-                        ? "ENTER ROOM"
-                        : "CLAIM FRAGMENT & COMPLETE"}
-                    </span>
-                    <ChevronRight size={15} aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            </section>
+      ) : inDialogue ? (
+        <main className={`l6-stage${isEntering ? " is-entering" : ""}`} onClick={handleDialogueContinue}>
+          <RecordingRoom />
+          <div className="l6-walker" role="img" aria-label={heroName}>
+            <img src={heroArt} alt="" />
+            <img src={heroArt} alt="" />
+            <img src={heroArt} alt="" />
           </div>
+          <section
+            className={`l6-talk${activeLine.speaker ? " has-portrait" : ""}`}
+            aria-live="polite"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if ((e.key === "Enter" || e.key === " ") && !e.repeat) {
+                e.preventDefault();
+                handleDialogueContinue();
+              }
+            }}
+          >
+            {activeLine.speaker && <img src={HEADS[activeLine.speaker] || ethanHead} alt="" />}
+            <div>
+              {activeLine.speaker && <h2>{activeLine.speaker}</h2>}
+              <p>{activeLine.text}</p>
+            </div>
+            <span className="l6-talk-next" aria-hidden="true">▸</span>
+          </section>
         </main>
       ) : (
         <main className="l6-scene">

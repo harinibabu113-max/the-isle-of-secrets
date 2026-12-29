@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
-  ArrowLeft,
   CalendarClock,
   ChevronRight,
   Clock,
@@ -17,7 +16,8 @@ import {
   Users,
   X,
 } from "lucide-react";
-import arthurPortrait from "./assets/arthur.png";
+import arthurPortrait from "./assets/arthur_full.png";
+import arthurHead from "./assets/arthur_head.png";
 import ethanPortrait from "./assets/ethan.png";
 import laraPortrait from "./assets/lara.png";
 import ethanHead from "./assets/ethan_head.png";
@@ -33,6 +33,7 @@ import {
 } from "./data.js";
 import { verifyAnswerHash } from "./crypto.js";
 import TypingText from "./TypingText.jsx";
+import GateScene from "./GateScene.jsx";
 import {
   Stage1KeypadWindow,
   Stage1LogWindow,
@@ -52,6 +53,9 @@ import {
   Stage3TokenSheetsWindow,
 } from "./Stage3ClockDrift.jsx";
 import "./Level5.css";
+
+const DIALOGUE_MS = 4500; // each line stays this long, then advances
+
 
 const BG_GLOB = import.meta.glob("./background.jpg", {
   eager: true,
@@ -77,7 +81,7 @@ function resolveProtagonist(name) {
   return raw;
 }
 
-const HEAD_PORTRAITS = { Ethan: ethanHead, Lara: laraHead };
+const HEAD_PORTRAITS = { Arthur: arthurHead, Ethan: ethanHead, Lara: laraHead };
 
 // Circular head-and-shoulders portrait used on the cast screen.
 function HeadPortrait({ name }) {
@@ -177,6 +181,33 @@ export default function Level5({ game, onComplete, onExit }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [openWindow, grantedVisible]);
 
+  // Level lock (starts at GO IN): browser Back cannot leave the level, and refresh/close asks first.
+  // Both listeners are removed when the level unmounts after completion.
+  const isLocked = phase !== "cast";
+
+  useEffect(() => {
+    if (!isLocked) return;
+    const levelUrl = window.location.href;
+    const levelState = { ...window.history.state, l5Lock: true };
+    if (!window.history.state?.l5Lock) {
+      window.history.pushState(levelState, "", levelUrl);
+    }
+    const onPopState = (e) => {
+      e.stopImmediatePropagation(); // keep the host router from opening the map
+      window.history.pushState(levelState, "", levelUrl);
+    };
+    const onBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("popstate", onPopState, true);
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => {
+      window.removeEventListener("popstate", onPopState, true);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+    };
+  }, [isLocked]);
+
   const resetStageState = () => {
     setWrongAttempts(0);
     setRevealedHints([]);
@@ -247,61 +278,41 @@ export default function Level5({ game, onComplete, onExit }) {
 
   const activeDialogue = phase === "closing" ? closingLines : introLines;
   const activeLine = activeDialogue[Math.min(lineIndex, activeDialogue.length - 1)];
-  const inDialogue = phase === "intro" || phase === "closing";
-  const dialogTimerRef = useRef(null);
-  const dialogTokenRef = useRef(0);
 
-  const clearDialogTimer = useCallback(() => {
-    if (dialogTimerRef.current !== null) {
-      clearTimeout(dialogTimerRef.current);
-      dialogTimerRef.current = null;
-    }
-  }, []);
-
-  useEffect(() => {
-    clearDialogTimer();
-    if (!inDialogue || lineIndex >= activeDialogue.length - 1) return undefined;
-    const myToken = ++dialogTokenRef.current;
-    dialogTimerRef.current = setTimeout(() => {
-      dialogTimerRef.current = null;
-      if (dialogTokenRef.current !== myToken) return;
-      dialogTokenRef.current += 1;
-      setLineIndex((i) => Math.min(i + 1, activeDialogue.length - 1));
-    }, 5500);
-    return clearDialogTimer;
-  }, [inDialogue, lineIndex, activeDialogue.length, clearDialogTimer]);
-
-  useEffect(() => clearDialogTimer, [clearDialogTimer]);
+  const levelCompletedRef = useRef(false);
 
   const handleDialogueNext = () => {
-    clearDialogTimer();
-    dialogTokenRef.current += 1;
     if (lineIndex < activeDialogue.length - 1) {
       setLineIndex((i) => i + 1);
     } else if (phase === "intro") {
       setPhase("play");
-    } else {
+    } else if (!levelCompletedRef.current) {
+      levelCompletedRef.current = true; // a click and the timer must not both complete the level
       onComplete?.(LEVEL5_ID);
     }
   };
 
-  const handleDialogueSkip = () => {
-    clearDialogTimer();
-    dialogTokenRef.current += 1;
-    setPhase("play");
-  };
+  // Auto-advance the dialogue. The timer restarts on every new line, including after a click.
+  const dialogueNextRef = useRef(handleDialogueNext);
+  dialogueNextRef.current = handleDialogueNext;
 
-  const handleDialogueBoxClick = (e) => {
-    if (e.target.closest("button")) return;
-    handleDialogueNext();
-  };
+  useEffect(() => {
+    if (phase !== "intro" && phase !== "closing") return undefined;
+    const id = window.setTimeout(() => dialogueNextRef.current(), DIALOGUE_MS);
+    return () => window.clearTimeout(id);
+  }, [phase, lineIndex, activeLine.text]);
+
+  const isStory = phase === "intro" || phase === "closing";
+  const heroArt = PORTRAITS[heroName] || ethanPortrait;
+  const speakerClass = (name) =>
+    activeLine.speaker && activeLine.speaker !== name ? " is-quiet" : "";
 
   const unlockedHintCount = Math.min(3, wrongAttempts + 1);
 
   return (
     <div
       key={`root-shake-${shakeTick}`}
-      className={`l5-root${shakeTick > 0 ? " is-shaking" : ""}`}
+      className={`l5-root${shakeTick > 0 ? " is-shaking" : ""}${isStory ? " is-story" : ""}`}
     >
       {/* Full-screen blurred background */}
       <div className="l5-bg-layer" aria-hidden="true">
@@ -330,19 +341,13 @@ export default function Level5({ game, onComplete, onExit }) {
         )}
         <div className="l5-bg-overlay" />
         <div className="l5-scanlines" />
+        {phase === "closing" && lineIndex === 0 && <GateScene />}
       </div>
 
-      {/* Top HUD */}
+      {/* Top HUD (hidden during dialogue) */}
+      {!isStory && (
       <header className="l5-hud">
         <div className="l5-hud-left">
-          <button
-            type="button"
-            className="l5-hud-btn"
-            onClick={() => onExit?.()}
-          >
-            <ArrowLeft size={15} aria-hidden="true" />
-            <span>MAP</span>
-          </button>
           <div className="l5-hud-title">
             <span className="l5-hud-tag">LEVEL 05</span>
             <h1>GHOST ACCESS</h1>
@@ -404,6 +409,7 @@ export default function Level5({ game, onComplete, onExit }) {
           )}
         </div>
       </header>
+      )}
 
       {/* Story intro / closing */}
       {phase === "cast" ? (
@@ -415,7 +421,7 @@ export default function Level5({ game, onComplete, onExit }) {
             <div className="l5-cast-row">
               {["Arthur", heroName].map((name) => (
                 <figure key={name} className="l5-cast-card">
-                  {name === "Arthur" ? <Portrait name={name} /> : <HeadPortrait name={name} />}
+                  <HeadPortrait name={name} />
                   <figcaption>{name}</figcaption>
                 </figure>
               ))}
@@ -428,76 +434,49 @@ export default function Level5({ game, onComplete, onExit }) {
                 setPhase("intro");
               }}
             >
-              <span>GO IN</span>
+              <span>Step Inside</span>
+            </button>
+            <button
+              type="button"
+              className="l5-btn l5-btn-ghost"
+              style={{ display: "flex", margin: "12px auto 0" }}
+              onClick={() => onExit?.()}
+            >
+              <span>BACK TO MAP</span>
             </button>
           </div>
         </main>
-      ) : phase === "intro" || phase === "closing" ? (
-        <main className="l5-story-layer">
-          <div className="l5-story-box">
+      ) : isStory ? (
+        <main className="l5-stage" onClick={handleDialogueNext}>
+          <section
+            className={`l5-talk${activeLine.speaker ? " has-portrait" : ""}`}
+            aria-live="polite"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if ((e.key === "Enter" || e.key === " ") && !e.repeat) {
+                e.preventDefault();
+                handleDialogueNext();
+              }
+            }}
+          >
             {activeLine.speaker && (
-              <div className="l5-actor-wrap" key={activeLine.speaker}>
-                <Portrait name={activeLine.speaker} />
+              <div className="l5-talk-avatar">
+                {HEAD_PORTRAITS[activeLine.speaker] ? (
+                  <HeadPortrait name={activeLine.speaker} />
+                ) : (
+                  <Portrait name={activeLine.speaker} />
+                )}
               </div>
             )}
-            <section
-              className={`l5-dialog-terminal${activeLine.speaker ? " has-portrait" : ""}`}
-              aria-live="polite"
-              onClick={handleDialogueBoxClick}
-            >
-              {activeLine.speaker && (() => {
-                const key = Object.keys(PORTRAITS).find(
-                  (k) => k.toLowerCase() === String(activeLine.speaker).trim().toLowerCase()
-                );
-                const src = key ? PORTRAITS[key] : null;
-                return src ? (
-                  <span className="l5-dialog-face">
-                    <img src={src} alt="" />
-                  </span>
-                ) : null;
-              })()}
-              <div className="l5-dialog-content">
-                <div className="l5-dialog-head">
-                  <h2>{activeLine.speaker || "RESTRICTED THRESHOLD"}</h2>
-                  <span>
-                    {lineIndex + 1}/{activeDialogue.length}
-                  </span>
-                </div>
-                <p className="l5-dialog-text">
-                  <TypingText
-                    key={`${phase}-${lineIndex}`}
-                    text={activeLine.text}
-                    speed={16}
-                  />
-                </p>
-                <div className="l5-dialog-actions">
-                  {phase === "intro" && (
-                    <button
-                      type="button"
-                      className="l5-btn l5-btn-ghost"
-                      onClick={handleDialogueSkip}
-                    >
-                      SKIP
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="l5-btn l5-btn-primary"
-                    onClick={handleDialogueNext}
-                  >
-                    <span>
-                      {lineIndex < activeDialogue.length - 1
-                        ? "CONTINUE"
-                        : phase === "intro"
-                        ? "ENTER ROOM"
-                        : "COMPLETE LEVEL 5"}
-                    </span>
-                    <ChevronRight size={15} aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            </section>
-          </div>
+            <div>
+              {activeLine.speaker && <h2>{activeLine.speaker}</h2>}
+              <p>{activeLine.text}</p>
+            </div>
+            <span className="l5-talk-next" aria-hidden="true">▸</span>
+          </section>
+
+          <img src={heroArt} alt={heroName} className={`l5-sprite is-left${speakerClass(heroName)}`} />
+          <img src={arthurPortrait} alt="Arthur" className={`l5-sprite is-right${speakerClass("Arthur")}`} />
         </main>
       ) : (
         <main className="l5-scene">

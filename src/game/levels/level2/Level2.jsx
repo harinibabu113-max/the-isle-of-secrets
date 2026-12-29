@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import "./level2.css";
+import heroProfile from "./hero-profile.png";
 
 /**
  * Level 2 — Old Campsite (The First Disappearance)
@@ -277,7 +278,41 @@ function BootPrintSvg({ trackId }) {
   );
 }
 
+/* FRONT PAGE: title screen shown before the puzzles */
+function IntroScreen({ hero, onStart, onBack }) {
+  return (
+    <main className="l2-intro" aria-labelledby="l2-intro-title">
+      <div className="l2-intro-inner">
+        <p className="l2-intro-kicker">Level 2</p>
+        <h1 id="l2-intro-title" className="l2-intro-title">
+          Old Campsite
+        </h1>
+        <p className="l2-intro-sub">
+          Investigating together: Ethan, Maya &amp; Arthur. Liam is missing.
+        </p>
+
+        <div className="l2-intro-portrait">
+          <img
+            src={heroProfile}
+            alt={hero ? `${hero}, your explorer` : "Your explorer"}
+          />
+        </div>
+        {hero && <p className="l2-intro-hero">Playing as {hero}</p>}
+
+        <button type="button" className="l2-intro-start" onClick={onStart}>
+          Step inside
+        </button>
+        <button type="button" className="l2-intro-back" onClick={onBack}>
+          Back to the map
+        </button>
+      </div>
+    </main>
+  );
+}
+
 export default function Level2({ hero, onComplete, onBack }) {
+  // Front page is shown first; "Step inside" starts the puzzles
+  const [showIntro, setShowIntro] = useState(true);
   // Active major puzzle (1..3)
   const [activePuzzle, setActivePuzzle] = useState(1);
 
@@ -513,6 +548,16 @@ export default function Level2({ hero, onComplete, onBack }) {
   const currentFeedback =
     activePuzzle === 1 ? p1Feedback : activePuzzle === 2 ? p2Feedback : p3Feedback;
 
+  if (showIntro) {
+    return (
+      <IntroScreen
+        hero={hero}
+        onStart={() => setShowIntro(false)}
+        onBack={onBack}
+      />
+    );
+  }
+
   return (
     <main className="l2-container" aria-labelledby="l2-title">
       <header className="l2-header">
@@ -521,10 +566,15 @@ export default function Level2({ hero, onComplete, onBack }) {
           <h1 id="l2-title" className="l2-title">
             Old Campsite
           </h1>
-          <p className="l2-meta">
-            {hero ? `Playing as ${hero} · ` : ""}
-            Investigating together: Ethan, Maya &amp; Arthur (Liam is missing)
-          </p>
+          <div className="l2-meta-row">
+            {hero && (
+              <img className="l2-meta-avatar" src={heroProfile} alt="" />
+            )}
+            <p className="l2-meta">
+              {hero ? `Playing as ${hero} · ` : ""}
+              Investigating together: Ethan, Maya &amp; Arthur (Liam is missing)
+            </p>
+          </div>
         </div>
 
         <nav className="l2-nav" aria-label="Level 2 navigation">

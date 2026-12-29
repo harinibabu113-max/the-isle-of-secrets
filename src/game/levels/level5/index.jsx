@@ -20,6 +20,8 @@ import {
 import arthurPortrait from "./assets/arthur.png";
 import ethanPortrait from "./assets/ethan.png";
 import laraPortrait from "./assets/lara.png";
+import ethanHead from "./assets/ethan_head.png";
+import laraHead from "./assets/lara_head.png";
 import {
   ANSWER_HASHES,
   LEVEL5_ID,
@@ -63,6 +65,32 @@ const PORTRAITS = {
   Ethan: ethanPortrait,
   Lara: laraPortrait,
 };
+
+// Lara/Ethan resolve to themselves; "Explorer" or an empty name falls back to Ethan.
+function resolveProtagonist(name) {
+  const raw = String(name || "").trim();
+  const key = Object.keys(PORTRAITS).filter((k) => k !== "Arthur").find(
+    (k) => k.toLowerCase() === raw.toLowerCase()
+  );
+  if (key) return key;
+  if (!raw || raw.toLowerCase() === "explorer") return "Ethan";
+  return raw;
+}
+
+const HEAD_PORTRAITS = { Ethan: ethanHead, Lara: laraHead };
+
+// Circular head-and-shoulders portrait used on the cast screen.
+function HeadPortrait({ name }) {
+  const key = Object.keys(HEAD_PORTRAITS).find(
+    (k) => k.toLowerCase() === String(name || "").trim().toLowerCase()
+  );
+  if (key) return <img src={HEAD_PORTRAITS[key]} alt={key} />;
+  return (
+    <div className="l5-actor-fallback" aria-label={name}>
+      <span>{(name || "?").trim().charAt(0).toUpperCase()}</span>
+    </div>
+  );
+}
 
 function Portrait({ name }) {
   const key = Object.keys(PORTRAITS).find(
@@ -115,7 +143,7 @@ const WINDOW_TITLES = {
 };
 
 export default function Level5({ game, onComplete, onExit }) {
-  const heroName = game?.hero?.trim() || "Explorer";
+  const heroName = resolveProtagonist(game?.hero);
   const introLines = useMemo(() => getIntroDialogue(heroName), [heroName]);
   const closingLines = useMemo(() => getClosingDialogue(heroName), [heroName]);
 
@@ -349,7 +377,7 @@ export default function Level5({ game, onComplete, onExit }) {
             <div className="l5-cast-row">
               {["Arthur", heroName].map((name) => (
                 <figure key={name} className="l5-cast-card">
-                  <Portrait name={name} />
+                  {name === "Arthur" ? <Portrait name={name} /> : <HeadPortrait name={name} />}
                   <figcaption>{name}</figcaption>
                 </figure>
               ))}

@@ -45,6 +45,17 @@ const PROTAGONISTS = {
   Ethan: ethanPortrait,
 };
 
+// Lara/Ethan resolve to themselves; "Explorer" or an empty name falls back to Ethan.
+function resolveProtagonist(name) {
+  const raw = String(name || "").trim();
+  const key = Object.keys(PROTAGONISTS).find(
+    (k) => k.toLowerCase() === raw.toLowerCase()
+  );
+  if (key) return key;
+  if (!raw || raw.toLowerCase() === "explorer") return "Ethan";
+  return raw;
+}
+
 function ProtagonistPortrait({ name }) {
   const key = Object.keys(PROTAGONISTS).find(
     (k) => k.toLowerCase() === String(name || "").trim().toLowerCase()
@@ -147,7 +158,7 @@ function TornMapFragment() {
 }
 
 export default function Level6({ game, onComplete, onExit }) {
-  const heroName = game?.hero?.trim() || "Explorer";
+  const heroName = resolveProtagonist(game?.hero);
   const introLines = useMemo(() => getIntroDialogue(heroName), [heroName]);
   const closingLines = useMemo(() => getClosingDialogue(heroName), [heroName]);
   const missingAssets = useMemo(() => getMissingTeamAssets(), []);

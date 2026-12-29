@@ -139,20 +139,27 @@ export default function IsleOfSecrets() {
   };
 
   const handleCompleteLevel = (id, keepCard = false) => {
-    if (!adminReview) {
-      const updated = completeLevel(game, id);
-      setGame(updated);
-      persistNormalGame(updated);
-    }
-    setSelectedLevel(!adminReview && id < 4 ? id + 1 : id);
-    setMapNotice(
-      adminReview
-        ? `Admin review: Level ${id} completed (normal player progress unchanged).`
-        : `Level ${id} completed!${id < 8 ? ` Level ${id + 1} is now unlocked.` : ""}`
-    );
-    // Levels 1 and 2 display their own completion cards until Back is pressed.
-    if (!keepCard) handleExitLevel();
-  };
+  // Only the currently active level can report completion.
+  if (screen !== "level" || activeLevelId !== id) return;
+
+  if (!adminReview) {
+    if (!game.unlocked.includes(id)) return;
+
+    const updated = completeLevel(game, id);
+    setGame(updated);
+    persistNormalGame(updated);
+  }
+
+  setSelectedLevel(!adminReview && id < 4 ? id + 1 : id);
+
+  setMapNotice(
+    adminReview
+      ? `Admin review: Level ${id} completed (normal player progress unchanged).`
+      : `Level ${id} completed!${id < 8 ? ` Level ${id + 1} is now unlocked.` : ""}`
+  );
+
+  if (!keepCard) handleExitLevel();
+};
 
   const activeLevelEntry = activeLevelId ? getLevelEntry(activeLevelId) : null;
   const ActiveLevelComponent = activeLevelEntry?.available ? activeLevelEntry.component : null;

@@ -1168,3 +1168,75 @@
 .l5-cast-card .l5-actor-fallback { width: 96px; height: 96px; border-radius: 50%; border: 2px solid #d8b15a; background: #2b3a36; }
 .l5-cast-card figcaption { font-size: 14px; color: #efe6cf; letter-spacing: 0.04em; }
 .l5-cast-go { margin-top: 8px; }
+
+/* Level 5 character profile design */
+.l5-root .l5-cast-layer {
+  min-height: calc(100vh - 60px);
+  padding: 30px 20px;
+}
+
+.l5-root .l5-cast-box {
+  width: min(650px, 95%);
+  padding: 40px 30px;
+  gap: 18px;
+  background: rgba(8, 15, 13, 0.9);
+  border: 1px solid #d8b15a;
+  border-radius: 20px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.55);
+}
+
+.l5-root .l5-cast-row {
+  gap: 55px;
+  margin: 20px 0;
+  justify-content: center;
+}
+
+.l5-root .l5-cast-card {
+  gap: 14px;
+}
+
+.l5-root .l5-cast-card img,
+.l5-root .l5-cast-card .l5-actor-fallback {
+  width: 145px !important;
+  height: 145px !important;
+  border: 3px solid #d8b15a;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 6px rgba(216, 177, 90, 0.15);
+}
+
+.l5-root .l5-cast-card figcaption {
+  font-size: 17px;
+  font-weight: 600;
+  color: #efe6cf;
+}
+
+.l5-root .l5-cast-title {
+  font-size: clamp(36px, 5vw, 58px);
+}
+
+.l5-root .l5-cast-go {
+  margin-top: 12px;
+}
+
+@media (max-width: 520px) {
+  .l5-root .l5-cast-box {
+    padding: 28px 16px;
+  }
+
+  .l5-root .l5-cast-row {
+    gap: 28px;
+  }
+
+  .l5-root .l5-cast-card img,
+  .l5-root .l5-cast-card .l5-actor-fallback {
+    width: 110px !important;
+    height: 110px !important;
+  }
+}
+/* Make Ethan's face more prominent in the Level 5 cast screen */
+.l5-cast-card img[alt="Ethan"] {
+  transform: scale(1.18);
+  object-fit: cover;
+  object-position: center center;
+}

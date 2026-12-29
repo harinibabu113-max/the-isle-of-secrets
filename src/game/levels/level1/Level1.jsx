@@ -1,6 +1,10 @@
 import { useRef, useState } from "react";
 import "./level1.css";
-import heroProfile from "./hero-profile.png";
+import arthurProfile from "../../landing/assets/arthur.png";
+import liamProfile from "../../landing/assets/liam.png";
+import mayaProfile from "../../landing/assets/maya.png";
+import ethanProfile from "../../landing/assets/ethan.png";
+import laraProfile from "../../landing/assets/lara.png";
 
 /**
  * Level 1 — Landing Shore (The Treasure Hunt Begins)
@@ -286,6 +290,15 @@ function ChestSvg({ open }) {
 
 /* FRONT PAGE: title screen shown before the puzzles */
 function IntroScreen({ hero, onStart, onBack }) {
+  const heroProfile = hero === "Lara" ? laraProfile : ethanProfile;
+
+  const characters = [
+    { name: "Arthur", image: arthurProfile },
+    { name: "Liam", image: liamProfile },
+    { name: "Maya", image: mayaProfile },
+    { name: hero || "Ethan", image: heroProfile },
+  ];
+
   return (
     <main className="l1-intro" aria-labelledby="l1-intro-title">
       <div className="l1-intro-inner">
@@ -297,13 +310,18 @@ function IntroScreen({ hero, onStart, onBack }) {
           A cloudy beach where an old expedition crate waits.
         </p>
 
-        <div className="l1-intro-portrait">
-          <img
-            src={heroProfile}
-            alt={hero ? `${hero}, your explorer` : "Your explorer"}
-          />
-        </div>
-        {hero && <p className="l1-intro-hero">Playing as {hero}</p>}
+        <div className="l1-character-profiles">
+  {characters.map((character) => (
+    <div className="l1-character-card" key={character.name}>
+      <div className="l1-character-portrait">
+        <img src={character.image} alt={character.name} />
+      </div>
+      <p>{character.name}</p>
+    </div>
+  ))}
+</div>
+
+{hero && <p className="l1-intro-hero">Playing as {hero}</p>}
 
         <button type="button" className="l1-intro-start" onClick={onStart}>
           Step inside
@@ -317,6 +335,7 @@ function IntroScreen({ hero, onStart, onBack }) {
 }
 
 export default function Level1({ hero, onComplete, onBack }) {
+  const heroProfile = hero === "Lara" ? laraProfile : ethanProfile;
   // Front page is shown first; "Step inside" starts the puzzles
   const [showIntro, setShowIntro] = useState(true);
 

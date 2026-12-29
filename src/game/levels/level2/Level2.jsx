@@ -1,6 +1,9 @@
 import { useRef, useState } from "react";
 import "./level2.css";
-import heroProfile from "./hero-profile.png";
+import arthurProfile from "../../landing/assets/arthur.png";
+import mayaProfile from "../../landing/assets/maya.png";
+import ethanProfile from "../../landing/assets/ethan.png";
+import laraProfile from "../../landing/assets/lara.png";
 
 /**
  * Level 2 — Old Campsite (The First Disappearance)
@@ -280,6 +283,14 @@ function BootPrintSvg({ trackId }) {
 
 /* FRONT PAGE: title screen shown before the puzzles */
 function IntroScreen({ hero, onStart, onBack }) {
+  const heroProfile = hero === "Lara" ? laraProfile : ethanProfile;
+
+  const characters = [
+    { name: "Arthur", image: arthurProfile },
+    { name: hero || "Ethan", image: heroProfile },
+    { name: "Maya", image: mayaProfile },
+  ];
+
   return (
     <main className="l2-intro" aria-labelledby="l2-intro-title">
       <div className="l2-intro-inner">
@@ -291,13 +302,18 @@ function IntroScreen({ hero, onStart, onBack }) {
           Investigating together: Ethan, Maya &amp; Arthur. Liam is missing.
         </p>
 
-        <div className="l2-intro-portrait">
-          <img
-            src={heroProfile}
-            alt={hero ? `${hero}, your explorer` : "Your explorer"}
-          />
-        </div>
-        {hero && <p className="l2-intro-hero">Playing as {hero}</p>}
+        <div className="l2-character-profiles">
+  {characters.map((character) => (
+    <div className="l2-character-card" key={character.name}>
+      <div className="l2-character-portrait">
+        <img src={character.image} alt={character.name} />
+      </div>
+      <p>{character.name}</p>
+    </div>
+  ))}
+</div>
+
+{hero && <p className="l2-intro-hero">Playing as {hero}</p>}
 
         <button type="button" className="l2-intro-start" onClick={onStart}>
           Step inside
@@ -311,6 +327,7 @@ function IntroScreen({ hero, onStart, onBack }) {
 }
 
 export default function Level2({ hero, onComplete, onBack }) {
+  const heroProfile = hero === "Lara" ? laraProfile : ethanProfile;
   // Front page is shown first; "Step inside" starts the puzzles
   const [showIntro, setShowIntro] = useState(true);
   // Active major puzzle (1..3)

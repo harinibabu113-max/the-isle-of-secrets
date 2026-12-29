@@ -104,7 +104,21 @@ export default function Level8({ game, onComplete, onExit }) {
   return <main className="l8">
     {scene === "chapter" && <div className="l8-chapter">
       <small>Chapter VIII</small><h1>The Final Expedition</h1><p>One door remains.</p>
-      <span className="l8-face"><img src={face} alt={hero} /></span><b>{hero}</b>
+            <div className="l8-cast">
+        <div className="l8-cast-card">
+          <span className="l8-face">
+            <img src={liam} alt="Liam" />
+          </span>
+          <b>Liam</b>
+        </div>
+
+        <div className="l8-cast-card">
+          <span className="l8-face">
+            <img src={face} alt={hero} />
+          </span>
+          <b>{hero}</b>
+        </div>
+      </div>
       <button onClick={() => go("open")}>Step inside</button><button onClick={onExit}>Back to the map</button>
       
     </div>}

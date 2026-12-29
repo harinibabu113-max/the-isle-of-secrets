@@ -1187,7 +1187,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 12%;
+  object-position: 50% 0%;
 }
 
 .l2-intro-hero {
@@ -1238,7 +1238,45 @@
   flex-shrink: 0;
   border-radius: 50%;
   object-fit: cover;
-  object-position: 50% 12%;
+  object-position: 50% 0%;
   border: 1.5px solid #d8b15a;
   background: #2a3a36;
+}
+
+.l2-character-profiles {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin: 25px 0;
+}
+
+.l2-character-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #f5e8c8;
+}
+
+.l2-character-portrait {
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #d8b15a;
+  background: #2a3a36;
+}
+
+.l2-character-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.l2-character-card p {
+  margin: 0;
+  font-weight: 600;
 }

@@ -64,11 +64,12 @@ const PORTRAITS = {
   Lara: laraPortrait,
 };
 
-const CAST = ["Arthur", "Ethan", "Lara"];
-
 function Portrait({ name }) {
-  const src = PORTRAITS[name];
-  if (src) return <img src={src} alt={name} className="l5-actor-img" />;
+  const key = Object.keys(PORTRAITS).find(
+    (k) => k.toLowerCase() === String(name || "").trim().toLowerCase()
+  );
+  const src = key ? PORTRAITS[key] : null;
+  if (src) return <img src={src} alt={key} className="l5-actor-img" />;
   return (
     <div className="l5-actor-fallback" aria-label={name}>
       <span>{(name || "?").trim().charAt(0).toUpperCase()}</span>
@@ -346,7 +347,7 @@ export default function Level5({ game, onComplete, onExit }) {
             <h1 className="l5-cast-title">Restricted Territory</h1>
             <p className="l5-cast-sub">Characters in this level</p>
             <div className="l5-cast-row">
-              {CAST.map((name) => (
+              {["Arthur", heroName].map((name) => (
                 <figure key={name} className="l5-cast-card">
                   <Portrait name={name} />
                   <figcaption>{name}</figcaption>

@@ -37,6 +37,25 @@ import Stage2HashChain from "./Stage2HashChain.jsx";
 import Stage3HiddenMessage from "./Stage3HiddenMessage.jsx";
 import Stage4Archive from "./Stage4Archive.jsx";
 import "./Level6.css";
+import laraPortrait from "./assets/lara.png";
+import ethanPortrait from "./assets/ethan.png";
+
+const PROTAGONISTS = {
+  Lara: laraPortrait,
+  Ethan: ethanPortrait,
+};
+
+function ProtagonistPortrait({ name }) {
+  const key = Object.keys(PROTAGONISTS).find(
+    (k) => k.toLowerCase() === String(name || "").trim().toLowerCase()
+  );
+  if (key) return <img src={PROTAGONISTS[key]} alt={key} className="l6-cast-hero" />;
+  return (
+    <div className="l6-cast-fallback" aria-label={name}>
+      <span>{(name || "?").trim().charAt(0).toUpperCase()}</span>
+    </div>
+  );
+}
 
 const BG_GLOB = import.meta.glob("./background.jpg", {
   eager: true,
@@ -133,7 +152,7 @@ export default function Level6({ game, onComplete, onExit }) {
   const closingLines = useMemo(() => getClosingDialogue(heroName), [heroName]);
   const missingAssets = useMemo(() => getMissingTeamAssets(), []);
 
-  const [phase, setPhase] = useState("intro"); // "intro" | "play" | "reward"
+  const [phase, setPhase] = useState("cast"); // "cast" | "intro" | "play" | "reward"
   const [lineIndex, setLineIndex] = useState(0);
 
   const [stageIndex, setStageIndex] = useState(0);
@@ -374,7 +393,29 @@ export default function Level6({ game, onComplete, onExit }) {
         </div>
       </header>
 
-      {phase === "intro" || phase === "reward" ? (
+      {phase === "cast" ? (
+        <main className="l6-cast-layer">
+          <div className="l6-cast-box">
+            <p className="l6-cast-eyebrow">Level 6</p>
+            <h1 className="l6-cast-title">Recording Room</h1>
+            <p className="l6-cast-context">
+              Three copies of an expedition recording sit on the console. One voice on the tape feels strangely familiar, and the hero is determined to find out why.
+            </p>
+            <ProtagonistPortrait name={heroName} />
+            <p className="l6-cast-name">{heroName}</p>
+            <button
+              type="button"
+              className="l6-btn l6-btn-primary l6-cast-go"
+              onClick={() => {
+                setLineIndex(0);
+                setPhase("intro");
+              }}
+            >
+              <span>GO IN</span>
+            </button>
+          </div>
+        </main>
+      ) : phase === "intro" || phase === "reward" ? (
         <main className="l6-story-layer">
           <div className="l6-story-box">
             {phase === "reward" && (

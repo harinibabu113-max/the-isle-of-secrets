@@ -1,3 +1,4 @@
+import * as cloud from "../../landing/expedition.js";
 import { useRef, useState } from "react";
 import "./level2.css";
 import arthurProfile from "../../landing/assets/arthur.png";
@@ -34,7 +35,7 @@ const GEAR_ITEMS = [
     initials: "E.",
     belongsToLiam: false,
     summary: "Heavy leather pack leaning against a dry log.",
-    detail: "Luggage tag stamped 'E.' — belongs to Ethan, still packed with rope and rations.",
+    detail: "Luggage tag stamped 'E.' — belongs to {hero}, still packed with rope and rations.",
   },
   {
     id: "watch",
@@ -380,46 +381,53 @@ function IntroScreen({ hero, onStart, onBack }) {
 }
 
 export default function Level2({ hero, onComplete, onBack }) {
+  const savedState = cloud.checkpoint(2);
   const resolvedHero = hero === "Lara" ? "Lara" : "Ethan";
   const heroProfile = resolvedHero === "Lara" ? laraProfile : ethanProfile;
   const dialogue = useDialogue(resolvedHero);
 
   // Front page is shown first; "Step inside" starts the puzzles
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useState(savedState.showIntro ?? true);
   // Active major puzzle (1..3)
-  const [activePuzzle, setActivePuzzle] = useState(1);
+  const [activePuzzle, setActivePuzzle] = useState(savedState.p2Solved ? 3 : savedState.p1Solved ? 2 : savedState.activePuzzle ?? 1);
 
   // Completion flags
-  const [p1GearSolved, setP1GearSolved] = useState(false);
-  const [p1Solved, setP1Solved] = useState(false);
-  const [p2Base64Solved, setP2Base64Solved] = useState(false);
-  const [p2Solved, setP2Solved] = useState(false);
-  const [p3TrackSolved, setP3TrackSolved] = useState(false);
-  const [p3Solved, setP3Solved] = useState(false);
+  const [p1GearSolved, setP1GearSolved] = useState(savedState.p1GearSolved ?? false);
+  const [p1Solved, setP1Solved] = useState(savedState.p1Solved ?? false);
+  const [p2Base64Solved, setP2Base64Solved] = useState(savedState.p2Base64Solved ?? false);
+  const [p2Solved, setP2Solved] = useState(savedState.p2Solved ?? false);
+  const [p3TrackSolved, setP3TrackSolved] = useState(savedState.p3TrackSolved ?? false);
+  const [p3Solved, setP3Solved] = useState(savedState.p3Solved ?? false);
 
   // Puzzle 1 — Gear & Workstation
-  const [inspectedItemId, setInspectedItemId] = useState("cap");
-  const [taggedItems, setTaggedItems] = useState([]);
+  const [inspectedItemId, setInspectedItemId] = useState(savedState.inspectedItemId ?? "cap");
+  const [taggedItems, setTaggedItems] = useState(savedState.taggedItems ?? []);
   const [passwordInput, setPasswordInput] = useState("");
   const [p1Feedback, setP1Feedback] = useState({ type: "", text: "" });
 
   // Puzzle 2 — Encrypted Journal (Base64 + Atbash)
   const [b64ToolInput, setB64ToolInput] = useState("");
-  const [b64ToolOutput, setB64ToolOutput] = useState("");
+  const [b64ToolOutput, setB64ToolOutput] = useState(savedState.b64ToolOutput ?? "");
   const [b64Answer, setB64Answer] = useState("");
   const [atbashAnswer, setAtbashAnswer] = useState("");
   const [selectedPair, setSelectedPair] = useState(null);
   const [p2Feedback, setP2Feedback] = useState({ type: "", text: "" });
 
   // Puzzle 3 — Footprint Trail
-  const [selectedTrack, setSelectedTrack] = useState(null);
-  const [markerSlots, setMarkerSlots] = useState([null, null, null]);
+  const [selectedTrack, setSelectedTrack] = useState(savedState.selectedTrack ?? null);
+  const [markerSlots, setMarkerSlots] = useState(savedState.markerSlots ?? [null, null, null]);
   const [selectedMarker, setSelectedMarker] = useState(null);
-  const [selectedRoute, setSelectedRoute] = useState(null);
+  const [selectedRoute, setSelectedRoute] = useState(savedState.selectedRoute ?? null);
   const [p3Feedback, setP3Feedback] = useState({ type: "", text: "" });
 
   // Shared 3-hint pool across Level 2
-  const [revealedHints, setRevealedHints] = useState({ 1: false, 2: false, 3: false });
+  const [revealedHints, setRevealedHints] = useState(savedState.revealedHints ?? { 1: false, 2: false, 3: false });
+  cloud.useCheckpoint(2, {hero: hero, showIntro, activePuzzle, p1GearSolved, p1Solved, p2Base64Solved, p2Solved, p3TrackSolved, p3Solved, inspectedItemId, taggedItems, b64ToolOutput, selectedTrack, markerSlots, selectedRoute, revealedHints}, {
+    hintsUsed:Object.values(revealedHints).filter(Boolean).length,
+    inventory:p1GearSolved?[{itemName:"Liam's Cap"},{itemName:"Watch"},{itemName:"Note"}]:[],
+    evidence:[p1GearSolved&&"Missing Liam",p2Solved&&"Journal",p3TrackSolved&&"Footprint"].filter(Boolean).map(evidenceName=>({evidenceName}))
+  });
+
 
   // Guard so onComplete fires only once
   const completionFiredRef = useRef(false);
@@ -486,6 +494,7 @@ export default function Level2({ hero, onComplete, onBack }) {
       setP1Feedback({ type: "error", text: "Enter the recovered password to continue." });
       return;
     }
+    cloud.attempt(2,"workstation",cleaned,cleaned === WORKSTATION_PASSWORD);
     if (cleaned === WORKSTATION_PASSWORD) {
       setP1Solved(true);
       setP1Feedback({
@@ -540,6 +549,7 @@ export default function Level2({ hero, onComplete, onBack }) {
   const handleVerifyAtbash = (e) => {
     e.preventDefault();
     const cleaned = atbashAnswer.trim().toUpperCase();
+    cloud.attempt(2,"journal",cleaned,cleaned === JOURNAL_PLAINTEXT);
     if (cleaned === JOURNAL_PLAINTEXT) {
       setP2Solved(true);
       setP2Feedback({
@@ -601,6 +611,7 @@ export default function Level2({ hero, onComplete, onBack }) {
     const orderCorrect = EXPECTED_MARKER_ORDER.every((id, idx) => markerSlots[idx] === id);
     const routeCorrect = selectedRoute === TARGET_ROUTE;
 
+    cloud.attempt(2,"route",[selectedTrack,...markerSlots,selectedRoute].join("|"),orderCorrect && routeCorrect);
     if (orderCorrect && routeCorrect) {
       setP3Solved(true);
       setP3Feedback({
@@ -664,7 +675,7 @@ export default function Level2({ hero, onComplete, onBack }) {
             )}
             <p className="l2-meta">
               {hero ? `Playing as ${resolvedHero} · ` : ""}
-              Investigating together: Ethan, Maya &amp; Arthur (Liam is missing)
+              Investigating together: {resolvedHero}, Maya &amp; Arthur (Liam is missing)
             </p>
           </div>
         </div>
@@ -704,7 +715,7 @@ export default function Level2({ hero, onComplete, onBack }) {
                 <span className="l2-badge">Level 2 Complete</span>
                 <h2 className="l2-complete-title">Trail Confirmed</h2>
                 <p className="l2-complete-sub">
-                  Ethan, Maya, and Arthur have reconstructed Liam&apos;s last known location from the Old Campsite.
+                  {resolvedHero}, Maya, and Arthur have reconstructed Liam&apos;s last known location from the Old Campsite.
                 </p>
 
                 <div className="l2-reward-grid">
@@ -789,7 +800,7 @@ export default function Level2({ hero, onComplete, onBack }) {
                           {inspectedItem.name} ({inspectedItem.initials})
                         </p>
                         <p className="l2-inspect-copy">{inspectedItem.summary}</p>
-                        <p className="l2-inspect-detail">{inspectedItem.detail}</p>
+                        <p className="l2-inspect-detail">{inspectedItem.detail.replace("{hero}", resolvedHero)}</p>
                       </div>
                       <button
                         type="button"

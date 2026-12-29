@@ -19,14 +19,13 @@ import Computer from "./puzzles/Computer.jsx";
 import CameraArchive from "./puzzles/CameraArchive.jsx";
 import { CabinetInside } from "./puzzles/Cabinet.jsx";
 import DoorPanel from "./puzzles/DoorPanel.jsx";
-import { PRESETS } from "./data/presets.js";
 
 /* Where each character stands: [x, feet y, height] */
 const home = (hero) => ({ [hero]: [1110, 752, 430], Maya: [1210, 694, 385], Arthur: [852, 678, 372] });
 const depth = (y) => Math.round(250 + (y - 480) * 0.68);
 
-export default function Level3({ hero, sandbox = false, onExit, onFinish }) {
-  const [state, act, reset] = useLevelState(3, hero, sandbox);
+export default function Level3({ hero, onExit, onFinish }) {
+  const [state, act, reset] = useLevelState(3, hero);
   const [view, setView] = useState(null);
   const [paused, setPaused] = useState(false);
   const [selected, setSelected] = useState(null);
@@ -186,10 +185,6 @@ export default function Level3({ hero, sandbox = false, onExit, onFinish }) {
     ]);
   }, [say]);
 
-  function demo(d) {
-    act.replace(d.state);
-    setView(null); setEnding(null); setSpot(null); setLens(false); setSelected(null); dialogue.clear();
-  }
   function restart() {
     reset(); setView(null); setEnding(null); setSpot(null); setLens(false); setSelected(null); dialogue.clear();
   }
@@ -261,10 +256,10 @@ export default function Level3({ hero, sandbox = false, onExit, onFinish }) {
           onDrop={(item, target) => { setSelected(null); use(item, target); }} />
       )}
 
-      {(f.entered || sandbox) && ending !== "card" && (
+      {f.entered && ending !== "card" && (
         <Hud chapter="III" title="Abandoned Laboratory" objective={OBJECTIVES[stage]} entries={entries} fresh={state.notes.length}
           hints={HINTS[stage]} hintCount={state.hints[stage] || 0} onHint={(n) => act.hint(stage, n)}
-          onRestart={restart} onExit={onExit} sandbox={sandbox} demos={PRESETS} onDemo={demo} onPause={setPaused} />
+          onRestart={restart} onExit={onExit} onPause={setPaused} />
       )}
 
       {view === "fuse" && <Closeup title="Fuse box" w={520} h={620} onClose={() => setView(null)}>
@@ -324,7 +319,7 @@ export default function Level3({ hero, sandbox = false, onExit, onFinish }) {
           <p>Liam was here. Someone was watching. And the cables lead on to a room built for sending messages.</p>
           <div className="faces">{[hero, "Maya", "Arthur"].map((n) => <Portrait key={n} name={n} size={88} />)}</div>
           <p className="stats">Original evidence: {state.data.strikes ? `touched ${state.data.strikes} time(s) before it was protected` : "never altered"} · Records rejected at the door: {state.data.panel?.wrong || 0}</p>
-          <button className="plain main" onClick={onFinish}>{sandbox ? "Continue to Level 4 (test)" : "Return to the expedition map"}</button>
+          <button className="plain main" onClick={onFinish}>Return to the expedition map</button>
           <button className="plain" onClick={restart}>Play this chapter again</button>
         </div>
       )}

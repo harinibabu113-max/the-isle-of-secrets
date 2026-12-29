@@ -1,3 +1,4 @@
+import * as cloud from "../../landing/expedition.js";
 import { useMemo, useState } from "react";
 import "./Level7.css";
 import { Puzzle } from "./Puzzles";
@@ -10,12 +11,15 @@ import liamImg from "./assets/liam.webp";
 import hospitalFragment from "./assets/hospital-map-fragment.webp";
 
 export default function Level7({ game, onComplete, onExit }) {
+  const savedState = cloud.checkpoint(7);
   const hero = game?.hero || "Ethan";
-  const [scene,setScene] = useState("chapter");
-  const [line,setLine] = useState(0);
-  const [stage,setStage] = useState(1);
-  const [notes,setNotes] = useState("");
-  const [done,setDone] = useState([]);
+  const [scene,setScene] = useState(savedState.scene ?? "chapter");
+  const [line,setLine] = useState(savedState.line ?? 0);
+  const [stage,setStage] = useState(savedState.stage ?? 1);
+  const [notes,setNotes] = useState(savedState.notes ?? "");
+  const [done,setDone] = useState(savedState.done ?? []);
+  cloud.useCheckpoint(7, {hero: hero, scene, line, stage, notes, done}, {evidence:done.map(i=>({evidenceName:["Reassembled map","Decoded plates","Invitation"][i-1]}))});
+
 
   const story = useMemo(() => [
     {who:hero, text:"This looks like part of an old medical floor plan. The paper is torn, but some room labels are still visible."},
@@ -56,6 +60,6 @@ export default function Level7({ game, onComplete, onExit }) {
     {scene==="play" && stage===3 && <Inbox onSolved={()=>completeStage(4)}/>}
     {scene==="play" && stage===2 && <Puzzle key={stage} stage={stage} notes={notes} setNotes={setNotes} onSolved={()=>completeStage(stage+1)}/>}
 
-    {scene==="ending" && <section className="l7-card l7-ending"><span className="l7-kicker">LEVEL 7 COMPLETE</span><h1>The door recognizes something.</h1><p className="l7-lead">The genuine invitation leads the pair through the hospital's archive passage. At the end stands a secured door. Liam has already tried every route he knows.</p><div className="l7-dialogue"><div className="l7-portrait">L</div><div><b>Liam</b><p>I've tried everything, but this door won't open. Maybe you can give it a try. Only you can open it, {hero}.</p></div></div><p className="l7-lead">The door remains locked. Its screen waits for an identity neither of them understands yet.</p><button onClick={onExit}>Return to Map</button><button onClick={onExit}>Back to Map</button></section>}
+    {scene==="ending" && <section className="l7-card l7-ending"><span className="l7-kicker">LEVEL 7 COMPLETE</span><h1>The door recognizes something.</h1><p className="l7-lead">The genuine invitation leads the pair through the hospital's archive passage. At the end stands a secured door. Liam has already tried every route he knows.</p><div className="l7-dialogue"><div className="l7-portrait">L</div><div><b>Liam</b><p>I've tried everything, but this door won't open. Maybe you can give it a try. Only you can open it, {hero}.</p></div></div><p className="l7-lead">The door remains locked. Its screen waits for an identity neither of them understands yet.</p><button onClick={()=>{onComplete?.(7);onExit()}}>Return to Map</button><button onClick={()=>{onComplete?.(7);onExit()}}>Back to Map</button></section>}
   </main>;
 }

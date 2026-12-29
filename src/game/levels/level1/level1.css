@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&display=swap");
 /* Scoped styles for Level 1 — Landing Shore (The Treasure Hunt Begins).
    Matches the existing game palette and typography. No animations or transitions. */
 
@@ -1195,4 +1196,139 @@
   background-repeat: no-repeat;
   filter: blur(6px);
   pointer-events: none;
+}
+
+/* ===== Front page (intro screen) ===== */
+.l1-intro {
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: #050607;
+  color: #f3ead3;
+  font: 16px/1.6 Inter, system-ui, -apple-system, sans-serif;
+  text-align: center;
+}
+
+.l1-intro *,
+.l1-intro *::before,
+.l1-intro *::after {
+  box-sizing: border-box;
+}
+
+.l1-intro :focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.l1-intro-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 680px;
+}
+
+.l1-intro-kicker {
+  margin: 0;
+  font-family: Cinzel, Georgia, serif;
+  font-size: 14px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #d8b15a;
+}
+
+.l1-intro-title {
+  margin: 4px 0 0;
+  font-family: Cinzel, Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(34px, 6vw, 60px);
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  font-variant: small-caps;
+  color: #efe6c8;
+}
+
+.l1-intro-sub {
+  margin: 0;
+  max-width: 520px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #f3ead3;
+}
+
+.l1-intro-portrait {
+  width: 150px;
+  height: 150px;
+  margin-top: 8px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #d8b15a;
+  background: #2a3a36;
+}
+
+.l1-intro-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+
+.l1-intro-hero {
+  margin: 0;
+  font-size: 14px;
+  color: #c9c09a;
+}
+
+.l1-intro-start {
+  margin-top: 8px;
+  padding: 12px 30px;
+  border: 0;
+  border-radius: 4px;
+  background: #d8b15a;
+  color: #1f1a10;
+  font: 600 17px/1.2 Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.l1-intro-start:hover {
+  background: #e6c574;
+}
+
+.l1-intro-back {
+  padding: 11px 26px;
+  border: 1px solid #4a4638;
+  border-radius: 4px;
+  background: transparent;
+  color: #f3ead3;
+  font: 500 16px/1.2 Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.l1-intro-back:hover {
+  background: #16161a;
+}
+
+/* ===== Header profile badge (puzzle screens) ===== */
+.l1-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.l1-meta-avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  border: 1.5px solid #d8b15a;
+  background: #2a3a36;
 }

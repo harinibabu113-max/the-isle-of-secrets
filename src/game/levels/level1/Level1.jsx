@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import "./level1.css";
+import heroProfile from "./hero-profile.png";
 
 /**
  * Level 1 — Landing Shore (The Treasure Hunt Begins)
@@ -283,7 +284,42 @@ function ChestSvg({ open }) {
   );
 }
 
+/* FRONT PAGE: title screen shown before the puzzles */
+function IntroScreen({ hero, onStart, onBack }) {
+  return (
+    <main className="l1-intro" aria-labelledby="l1-intro-title">
+      <div className="l1-intro-inner">
+        <p className="l1-intro-kicker">Level 1</p>
+        <h1 id="l1-intro-title" className="l1-intro-title">
+          Landing Shore
+        </h1>
+        <p className="l1-intro-sub">
+          A cloudy beach where an old expedition crate waits.
+        </p>
+
+        <div className="l1-intro-portrait">
+          <img
+            src={heroProfile}
+            alt={hero ? `${hero}, your explorer` : "Your explorer"}
+          />
+        </div>
+        {hero && <p className="l1-intro-hero">Playing as {hero}</p>}
+
+        <button type="button" className="l1-intro-start" onClick={onStart}>
+          Step inside
+        </button>
+        <button type="button" className="l1-intro-back" onClick={onBack}>
+          Back to the map
+        </button>
+      </div>
+    </main>
+  );
+}
+
 export default function Level1({ hero, onComplete, onBack }) {
+  // Front page is shown first; "Step inside" starts the puzzles
+  const [showIntro, setShowIntro] = useState(true);
+
   // Navigation between the 3 major puzzles
   const [activePuzzle, setActivePuzzle] = useState(1);
 
@@ -482,6 +518,16 @@ export default function Level1({ hero, onComplete, onBack }) {
     return false;
   };
 
+  if (showIntro) {
+    return (
+      <IntroScreen
+        hero={hero}
+        onStart={() => setShowIntro(false)}
+        onBack={onBack}
+      />
+    );
+  }
+
   return (
     <main className="l1-container" aria-labelledby="l1-title">
       <header className="l1-header">
@@ -490,7 +536,12 @@ export default function Level1({ hero, onComplete, onBack }) {
           <h1 id="l1-title" className="l1-title">
             Landing Shore
           </h1>
-          {hero && <p className="l1-meta">Playing as {hero}</p>}
+          {hero && (
+            <div className="l1-meta-row">
+              <img className="l1-meta-avatar" src={heroProfile} alt="" />
+              <p className="l1-meta">Playing as {hero}</p>
+            </div>
+          )}
         </div>
 
         <nav className="l1-nav" aria-label="Level 1 navigation">

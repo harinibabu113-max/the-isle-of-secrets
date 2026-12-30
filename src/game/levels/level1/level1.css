@@ -1277,7 +1277,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 12%;
+  object-position: 50% 0%;
 }
 
 .l1-intro-hero {
@@ -1328,7 +1328,104 @@
   flex-shrink: 0;
   border-radius: 50%;
   object-fit: cover;
-  object-position: 50% 12%;
+  object-position: 50% 0%;
   border: 1.5px solid #d8b15a;
   background: #2a3a36;
+}
+
+/* ===== Intro character profiles & standardized story dialogue overlay ===== */
+.l1-intro-cast {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin: 8px 0 4px;
+}
+
+.l1-intro-member {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.l1-intro-member .portrait {
+  border-radius: 50%;
+  border: 2px solid #d8b15a;
+  background-repeat: no-repeat;
+  background-color: #22323a;
+}
+
+.l1-intro-member figcaption {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f3ead3;
+  letter-spacing: 0.04em;
+}
+
+.l1-dialogue-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 8, 10, 0.72);
+}
+
+.l1-dialogue-overlay .dialogue {
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  cursor: pointer;
+  color: #f1e6cc;
+}
+
+.l1-dialogue-overlay .dialogue .portrait {
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid #e0a860;
+  background-repeat: no-repeat;
+  background-color: #22323a;
+}
+
+.l1-character-profiles {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin: 25px 0;
+}
+
+.l1-character-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #f5e8c8;
+}
+
+.l1-character-portrait {
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #d8b15a;
+  background: #2a3a36;
+}
+
+.l1-character-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.l1-character-card p {
+  margin: 0;
+  font-weight: 600;
 }

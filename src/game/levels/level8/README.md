@@ -2,4 +2,4 @@
 
 Props: `game.hero`, `onComplete(8)`, `onExit`.
 
-No backend exists, so checks run in the browser and are not secret from someone inspecting the app.
+Normal expeditions use the integrated API. Local review uses browser checks.

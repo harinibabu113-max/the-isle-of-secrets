@@ -1,6 +1,11 @@
+import * as cloud from "../../landing/expedition.js";
 import { useRef, useState } from "react";
 import "./level2.css";
-import heroProfile from "./hero-profile.png";
+import arthurProfile from "../../landing/assets/arthur.png";
+import mayaProfile from "../../landing/assets/maya.png";
+import ethanProfile from "../../landing/assets/ethan.png";
+import laraProfile from "../../landing/assets/lara.png";
+import { DialogueBox, useDialogue } from "../../shared/Dialogue.jsx";
 
 /**
  * Level 2 — Old Campsite (The First Disappearance)
@@ -30,7 +35,7 @@ const GEAR_ITEMS = [
     initials: "E.",
     belongsToLiam: false,
     summary: "Heavy leather pack leaning against a dry log.",
-    detail: "Luggage tag stamped 'E.' — belongs to Ethan, still packed with rope and rations.",
+    detail: "Luggage tag stamped 'E.' — belongs to {hero}, still packed with rope and rations.",
   },
   {
     id: "watch",
@@ -117,6 +122,57 @@ const ROUTE_OPTIONS = [
 const TARGET_ROUTE = "North-East Ridge";
 
 const MAX_HINTS = 3;
+
+const L2_DIALOGUE = {
+  scene1: [
+    ["Maya", "Has anyone seen Liam? He was right behind us a moment ago."],
+    ["Arthur", "I thought he was with you."],
+    ["hero", "Liam! Where are you? This isn't funny!"],
+    ["Maya", "His bag is still here. Why would he leave without it?"],
+    ["Arthur", "Something isn't right. We need to investigate before moving ahead."],
+    ["hero", "Let's search the campsite. He might have left something behind."],
+  ],
+  p1Before: [
+    ["Maya", "These belongings look familiar. I'm sure some of them belong to Liam."],
+    ["Arthur", "Don't jump to conclusions. We need to identify what actually belongs to him."],
+    ["hero", "Let's examine everything carefully."],
+  ],
+  p1After: [
+    ["hero", "These definitely belong to Liam."],
+    ["Maya", "But why would he leave them here?"],
+    ["Arthur", "There's something else. Look at that laptop."],
+  ],
+  p2Before: [
+    ["Maya", "The laptop is locked. I can't access anything."],
+    ["Arthur", "There might be something important stored inside it."],
+    ["hero", "Liam wouldn't leave without a reason. Let's see if we can recover his journal."],
+    ["Maya", "Be careful. We don't know what we're going to find."],
+  ],
+  p2After: [
+    ["hero", "I managed to access the journal!"],
+    ["Maya", "What does it say?"],
+    ["hero", "It mentions something about the forest... and an unfamiliar location."],
+    ["Arthur", "Then that's where we should start looking."],
+  ],
+  p3Before: [
+    ["Arthur", "Look at the ground. There are footprints leading away from the campsite."],
+    ["Maya", "Could they be Liam's?"],
+    ["hero", "We need to follow the evidence and figure out where they lead."],
+    ["Arthur", "Pay attention. Not every footprint necessarily belongs to the same person."],
+  ],
+  p3After: [
+    ["hero", "The trail leads towards the forest."],
+    ["Maya", "Liam must have gone that way!"],
+    ["Arthur", "There's something strange about that direction. The records mention an old laboratory hidden somewhere in the forest."],
+    ["hero", "A laboratory? Why would Liam go there?"],
+  ],
+  complete: [
+    ["Maya", "We can't leave without finding him."],
+    ["Arthur", "Agreed. But we should be prepared for whatever is waiting there."],
+    ["hero", "Liam is out there somewhere. We're bringing him back."],
+    ["Maya", "Then let's go."],
+  ],
+};
 
 const HINTS = {
   1: "Pick only the three items carrying the initial 'L.' Then join the cap patch word directly to the four digits on the stopped watch.",
@@ -280,6 +336,15 @@ function BootPrintSvg({ trackId }) {
 
 /* FRONT PAGE: title screen shown before the puzzles */
 function IntroScreen({ hero, onStart, onBack }) {
+  const resolvedHero = hero === "Lara" ? "Lara" : "Ethan";
+  const heroProfile = resolvedHero === "Lara" ? laraProfile : ethanProfile;
+
+  const characters = [
+    { name: "Arthur", image: arthurProfile },
+    { name: resolvedHero, image: heroProfile },
+    { name: "Maya", image: mayaProfile },
+  ];
+
   return (
     <main className="l2-intro" aria-labelledby="l2-intro-title">
       <div className="l2-intro-inner">
@@ -288,16 +353,21 @@ function IntroScreen({ hero, onStart, onBack }) {
           Old Campsite
         </h1>
         <p className="l2-intro-sub">
-          Investigating together: Ethan, Maya &amp; Arthur. Liam is missing.
+          Investigating together: {resolvedHero}, Maya &amp; Arthur. Liam is missing.
         </p>
 
-        <div className="l2-intro-portrait">
-          <img
-            src={heroProfile}
-            alt={hero ? `${hero}, your explorer` : "Your explorer"}
-          />
+        <div className="l2-character-profiles">
+          {characters.map((character) => (
+            <div className="l2-character-card" key={character.name}>
+              <div className="l2-character-portrait">
+                <img src={character.image} alt={character.name} />
+              </div>
+              <p>{character.name}</p>
+            </div>
+          ))}
         </div>
-        {hero && <p className="l2-intro-hero">Playing as {hero}</p>}
+
+        <p className="l2-intro-hero">Playing as {resolvedHero}</p>
 
         <button type="button" className="l2-intro-start" onClick={onStart}>
           Step inside
@@ -311,42 +381,53 @@ function IntroScreen({ hero, onStart, onBack }) {
 }
 
 export default function Level2({ hero, onComplete, onBack }) {
+  const savedState = cloud.checkpoint(2);
+  const resolvedHero = hero === "Lara" ? "Lara" : "Ethan";
+  const heroProfile = resolvedHero === "Lara" ? laraProfile : ethanProfile;
+  const dialogue = useDialogue(resolvedHero);
+
   // Front page is shown first; "Step inside" starts the puzzles
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useState(savedState.showIntro ?? true);
   // Active major puzzle (1..3)
-  const [activePuzzle, setActivePuzzle] = useState(1);
+  const [activePuzzle, setActivePuzzle] = useState(savedState.p2Solved ? 3 : savedState.p1Solved ? 2 : savedState.activePuzzle ?? 1);
 
   // Completion flags
-  const [p1GearSolved, setP1GearSolved] = useState(false);
-  const [p1Solved, setP1Solved] = useState(false);
-  const [p2Base64Solved, setP2Base64Solved] = useState(false);
-  const [p2Solved, setP2Solved] = useState(false);
-  const [p3TrackSolved, setP3TrackSolved] = useState(false);
-  const [p3Solved, setP3Solved] = useState(false);
+  const [p1GearSolved, setP1GearSolved] = useState(savedState.p1GearSolved ?? false);
+  const [p1Solved, setP1Solved] = useState(savedState.p1Solved ?? false);
+  const [p2Base64Solved, setP2Base64Solved] = useState(savedState.p2Base64Solved ?? false);
+  const [p2Solved, setP2Solved] = useState(savedState.p2Solved ?? false);
+  const [p3TrackSolved, setP3TrackSolved] = useState(savedState.p3TrackSolved ?? false);
+  const [p3Solved, setP3Solved] = useState(savedState.p3Solved ?? false);
 
   // Puzzle 1 — Gear & Workstation
-  const [inspectedItemId, setInspectedItemId] = useState("cap");
-  const [taggedItems, setTaggedItems] = useState([]);
+  const [inspectedItemId, setInspectedItemId] = useState(savedState.inspectedItemId ?? "cap");
+  const [taggedItems, setTaggedItems] = useState(savedState.taggedItems ?? []);
   const [passwordInput, setPasswordInput] = useState("");
   const [p1Feedback, setP1Feedback] = useState({ type: "", text: "" });
 
   // Puzzle 2 — Encrypted Journal (Base64 + Atbash)
   const [b64ToolInput, setB64ToolInput] = useState("");
-  const [b64ToolOutput, setB64ToolOutput] = useState("");
+  const [b64ToolOutput, setB64ToolOutput] = useState(savedState.b64ToolOutput ?? "");
   const [b64Answer, setB64Answer] = useState("");
   const [atbashAnswer, setAtbashAnswer] = useState("");
   const [selectedPair, setSelectedPair] = useState(null);
   const [p2Feedback, setP2Feedback] = useState({ type: "", text: "" });
 
   // Puzzle 3 — Footprint Trail
-  const [selectedTrack, setSelectedTrack] = useState(null);
-  const [markerSlots, setMarkerSlots] = useState([null, null, null]);
+  const [selectedTrack, setSelectedTrack] = useState(savedState.selectedTrack ?? null);
+  const [markerSlots, setMarkerSlots] = useState(savedState.markerSlots ?? [null, null, null]);
   const [selectedMarker, setSelectedMarker] = useState(null);
-  const [selectedRoute, setSelectedRoute] = useState(null);
+  const [selectedRoute, setSelectedRoute] = useState(savedState.selectedRoute ?? null);
   const [p3Feedback, setP3Feedback] = useState({ type: "", text: "" });
 
   // Shared 3-hint pool across Level 2
-  const [revealedHints, setRevealedHints] = useState({ 1: false, 2: false, 3: false });
+  const [revealedHints, setRevealedHints] = useState(savedState.revealedHints ?? { 1: false, 2: false, 3: false });
+  cloud.useCheckpoint(2, {hero: hero, showIntro, activePuzzle, p1GearSolved, p1Solved, p2Base64Solved, p2Solved, p3TrackSolved, p3Solved, inspectedItemId, taggedItems, b64ToolOutput, selectedTrack, markerSlots, selectedRoute, revealedHints}, {
+    hintsUsed:Object.values(revealedHints).filter(Boolean).length,
+    inventory:p1GearSolved?[{itemName:"Liam's Cap"},{itemName:"Watch"},{itemName:"Note"}]:[],
+    evidence:[p1GearSolved&&"Missing Liam",p2Solved&&"Journal",p3TrackSolved&&"Footprint"].filter(Boolean).map(evidenceName=>({evidenceName}))
+  });
+
 
   // Guard so onComplete fires only once
   const completionFiredRef = useRef(false);
@@ -413,12 +494,17 @@ export default function Level2({ hero, onComplete, onBack }) {
       setP1Feedback({ type: "error", text: "Enter the recovered password to continue." });
       return;
     }
+    cloud.attempt(2,"workstation",cleaned,cleaned === WORKSTATION_PASSWORD);
     if (cleaned === WORKSTATION_PASSWORD) {
       setP1Solved(true);
       setP1Feedback({
         type: "success",
         text: "Access granted (PINE0415). Last active session: 04:15. Liam's two-layer encrypted journal backup recovered.",
       });
+      dialogue.say(
+        [...L2_DIALOGUE.p1After, ...L2_DIALOGUE.p2Before],
+        () => setActivePuzzle(2)
+      );
     } else {
       setP1Feedback({
         type: "error",
@@ -463,12 +549,17 @@ export default function Level2({ hero, onComplete, onBack }) {
   const handleVerifyAtbash = (e) => {
     e.preventDefault();
     const cleaned = atbashAnswer.trim().toUpperCase();
+    cloud.attempt(2,"journal",cleaned,cleaned === JOURNAL_PLAINTEXT);
     if (cleaned === JOURNAL_PLAINTEXT) {
       setP2Solved(true);
       setP2Feedback({
         type: "success",
         text: "Journal decoded: LABGATE. Note recovered — 'Heading past the campsite ridge toward LABGATE before dawn.'",
       });
+      dialogue.say(
+        [...L2_DIALOGUE.p2After, ...L2_DIALOGUE.p3Before],
+        () => setActivePuzzle(3)
+      );
     } else {
       setP2Feedback({
         type: "error",
@@ -520,13 +611,17 @@ export default function Level2({ hero, onComplete, onBack }) {
     const orderCorrect = EXPECTED_MARKER_ORDER.every((id, idx) => markerSlots[idx] === id);
     const routeCorrect = selectedRoute === TARGET_ROUTE;
 
+    cloud.attempt(2,"route",[selectedTrack,...markerSlots,selectedRoute].join("|"),orderCorrect && routeCorrect);
     if (orderCorrect && routeCorrect) {
       setP3Solved(true);
       setP3Feedback({
         type: "success",
         text: "Trail verified! Liam's last known location is the North-East Ridge heading toward the Laboratory.",
       });
-      triggerComplete();
+      dialogue.say(
+        [...L2_DIALOGUE.p3After, ...L2_DIALOGUE.complete],
+        () => triggerComplete()
+      );
     } else if (!orderCorrect && !routeCorrect) {
       setP3Feedback({
         type: "error",
@@ -551,8 +646,11 @@ export default function Level2({ hero, onComplete, onBack }) {
   if (showIntro) {
     return (
       <IntroScreen
-        hero={hero}
-        onStart={() => setShowIntro(false)}
+        hero={resolvedHero}
+        onStart={() => {
+          setShowIntro(false);
+          dialogue.say([...L2_DIALOGUE.scene1, ...L2_DIALOGUE.p1Before]);
+        }}
         onBack={onBack}
       />
     );
@@ -560,6 +658,11 @@ export default function Level2({ hero, onComplete, onBack }) {
 
   return (
     <main className="l2-container" aria-labelledby="l2-title">
+      {dialogue.line && (
+        <div className="l2-dialogue-overlay">
+          <DialogueBox dialogue={dialogue} />
+        </div>
+      )}
       <header className="l2-header">
         <div className="l2-heading">
           <p className="l2-kicker">Level 2 · The First Disappearance</p>
@@ -571,8 +674,8 @@ export default function Level2({ hero, onComplete, onBack }) {
               <img className="l2-meta-avatar" src={heroProfile} alt="" />
             )}
             <p className="l2-meta">
-              {hero ? `Playing as ${hero} · ` : ""}
-              Investigating together: Ethan, Maya &amp; Arthur (Liam is missing)
+              {hero ? `Playing as ${resolvedHero} · ` : ""}
+              Investigating together: {resolvedHero}, Maya &amp; Arthur (Liam is missing)
             </p>
           </div>
         </div>
@@ -612,7 +715,7 @@ export default function Level2({ hero, onComplete, onBack }) {
                 <span className="l2-badge">Level 2 Complete</span>
                 <h2 className="l2-complete-title">Trail Confirmed</h2>
                 <p className="l2-complete-sub">
-                  Ethan, Maya, and Arthur have reconstructed Liam&apos;s last known location from the Old Campsite.
+                  {resolvedHero}, Maya, and Arthur have reconstructed Liam&apos;s last known location from the Old Campsite.
                 </p>
 
                 <div className="l2-reward-grid">
@@ -697,7 +800,7 @@ export default function Level2({ hero, onComplete, onBack }) {
                           {inspectedItem.name} ({inspectedItem.initials})
                         </p>
                         <p className="l2-inspect-copy">{inspectedItem.summary}</p>
-                        <p className="l2-inspect-detail">{inspectedItem.detail}</p>
+                        <p className="l2-inspect-detail">{inspectedItem.detail.replace("{hero}", resolvedHero)}</p>
                       </div>
                       <button
                         type="button"
@@ -868,8 +971,7 @@ export default function Level2({ hero, onComplete, onBack }) {
                     <div className="l2-ref-banner">
                       <span className="l2-slot-label">Liam&apos;s Gear Record (from Puzzle 1)</span>
                       <p>
-                        <strong>Size 10</strong> · Deep tread with a{" "}
-                        <strong>diagonal notch across the right heel</strong>.
+                        <strong>Size 10</strong> 
                       </p>
                     </div>
 
@@ -1116,7 +1218,7 @@ export default function Level2({ hero, onComplete, onBack }) {
                       value={passwordInput}
                       disabled={p1Solved}
                       onChange={(e) => setPasswordInput(e.target.value)}
-                      placeholder="Format: WORDHHMM"
+                      placeholder="Format: WORD"
                       autoComplete="off"
                     />
                     <button
@@ -1210,7 +1312,7 @@ export default function Level2({ hero, onComplete, onBack }) {
               {!p3TrackSolved ? (
                 <>
                   <p className="l2-panel-copy">
-                    <strong>Stage 3A:</strong> Select the boot print matching Liam&apos;s gear record (size 10, diagonal right-heel notch).
+                    <strong>Stage 3A:</strong> Select the boot print matching Liam's gear record (size 10, diagonal right-heel notch).
                   </p>
                   <div className="l2-slot">
                     <span className="l2-slot-label">Selected Track</span>
@@ -1228,7 +1330,7 @@ export default function Level2({ hero, onComplete, onBack }) {
               ) : (
                 <>
                   <p className="l2-panel-copy">
-                    <strong>Stage 3B:</strong> Put the 3 trail markers in chronological order and pick Liam&apos;s last known location.
+                    <strong>Stage 3B:</strong> Put the 3 trail markers in chronological order and pick Liam's last known location.
                   </p>
                   <div className="l2-slot">
                     <span className="l2-slot-label">Selected Route</span>

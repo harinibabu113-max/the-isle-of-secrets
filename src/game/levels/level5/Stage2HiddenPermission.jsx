@@ -249,6 +249,7 @@ export function Stage2KeypadWindow({ onSubmit, checking, feedback }) {
         </strong>
       </div>
       <p className="l5-win-lead">
+        TASK : FIND WHICH GROUP THE BREACHED USER ACCOUNT BELONGS TO <br></br>
         Eliminate rules that are expired, off-hours, or for another door. Type
         the exact name of the deciding group.
       </p>

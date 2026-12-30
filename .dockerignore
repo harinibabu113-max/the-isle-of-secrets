@@ -1,0 +1,14 @@
+runtime
+backend/wwwroot
+backend/bin
+backend/obj
+backend/Properties
+backend/tests
+node_modules
+dist
+.git
+**/*.db*
+**/*.user
+**/*.pem
+**/*.pfx
+.env*

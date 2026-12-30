@@ -59,6 +59,6 @@ export default function Table({ onSolved }) {
       <select value={ticket} onChange={(e) => setTicket(e.target.value)}><option value="">Supporting ticket…</option><option>CT-3</option><option>CT-5</option></select>
       <button disabled={wait > 0 || !left || !right || !ticket} onClick={() => check(right + left + ticket)}>{wait ? `Locked ${wait}s` : "Join the halves"}</button><span role="status">{msg}</span>
     </div>
-    <Hints list={p.hints} />
+    <Hints stage={1} list={p.hints} />
   </section>;
 }

@@ -1168,3 +1168,210 @@
 .l5-cast-card .l5-actor-fallback { width: 96px; height: 96px; border-radius: 50%; border: 2px solid #d8b15a; background: #2b3a36; }
 .l5-cast-card figcaption { font-size: 14px; color: #efe6cf; letter-spacing: 0.04em; }
 .l5-cast-go { margin-top: 8px; }
+
+/* Level 5 character profile design */
+.l5-root .l5-cast-layer {
+  min-height: calc(100vh - 60px);
+  padding: 30px 20px;
+}
+
+.l5-root .l5-cast-box {
+  width: min(650px, 95%);
+  padding: 40px 30px;
+  gap: 18px;
+  background: rgba(8, 15, 13, 0.9);
+  border: 1px solid #d8b15a;
+  border-radius: 20px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.55);
+}
+
+.l5-root .l5-cast-row {
+  gap: 55px;
+  margin: 20px 0;
+  justify-content: center;
+}
+
+.l5-root .l5-cast-card {
+  gap: 14px;
+}
+
+.l5-root .l5-cast-card img,
+.l5-root .l5-cast-card .l5-actor-fallback {
+  width: 145px !important;
+  height: 145px !important;
+  border: 3px solid #d8b15a;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 6px rgba(216, 177, 90, 0.15);
+}
+
+.l5-root .l5-cast-card figcaption {
+  font-size: 17px;
+  font-weight: 600;
+  color: #efe6cf;
+}
+
+.l5-root .l5-cast-title {
+  font-size: clamp(36px, 5vw, 58px);
+}
+
+.l5-root .l5-cast-go {
+  margin-top: 12px;
+}
+
+@media (max-width: 520px) {
+  .l5-root .l5-cast-box {
+    padding: 28px 16px;
+  }
+
+  .l5-root .l5-cast-row {
+    gap: 28px;
+  }
+
+  .l5-root .l5-cast-card img,
+  .l5-root .l5-cast-card .l5-actor-fallback {
+    width: 110px !important;
+    height: 110px !important;
+  }
+}
+/* Make Ethan's face more prominent in the Level 5 cast screen */
+.l5-cast-card img[alt="Ethan"] {
+  transform: scale(1.18);
+  object-fit: cover;
+  object-position: center center;
+}
+
+/* Level 5 dialogue box */
+@font-face {
+  font-family: "L5 Cinzel";
+  src: url("./assets/fonts/cinzel-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "L5 Inter";
+  src: url("./assets/fonts/inter-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+.l5-root .l5-story-box { width: min(760px, 100%); }
+
+.l5-root .l5-dialog-terminal {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 150px;
+  padding: 8px 18px 12px 48px;
+  text-align: left;
+  background: rgba(14, 26, 30, 0.95);
+  border: 1px solid rgba(216, 177, 90, 0.75);
+  border-radius: 72px 16px 16px 72px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+.l5-root .l5-dialog-terminal.has-portrait { padding-left: 124px; }
+
+.l5-root .l5-dialog-avatar {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 96px;
+  height: 96px;
+}
+.l5-root .l5-dialog-avatar img,
+.l5-root .l5-dialog-avatar .l5-actor-fallback {
+  display: block;
+  box-sizing: border-box;
+  width: 96px;
+  height: 96px;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid #d8a95a;
+  background: #22323a;
+  filter: none;
+}
+
+.l5-root .l5-dialog-head {
+  margin: 0 0 7px;
+  padding: 0 0 3px;
+  border-bottom: 1px solid rgba(216, 177, 90, 0.3);
+}
+.l5-root .l5-dialog-head h2 {
+  margin: 0;
+  font-family: "L5 Cinzel", "Cinzel", Georgia, serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: 0.07em;
+  text-transform: none;
+  color: #eadbab;
+}
+.l5-root .l5-dialog-head span {
+  font-family: "L5 Inter", "Inter", system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #a99f80;
+}
+.l5-root .l5-dialog-text {
+  margin: 0 0 13px;
+  min-height: 52px;
+  font-family: "L5 Inter", "Inter", system-ui, sans-serif;
+  font-size: 17.5px;
+  font-weight: 500;
+  line-height: 25.6px;
+  letter-spacing: normal;
+  text-align: left;
+  color: #efe6cf;
+}
+.l5-root .l5-dialog-actions { gap: 11px; }
+
+@media (max-width: 520px) {
+  .l5-root .l5-dialog-terminal { border-radius: 36px 14px 14px 36px; padding-left: 22px; }
+  .l5-root .l5-dialog-terminal.has-portrait { padding-left: 88px; }
+  .l5-root .l5-dialog-avatar { left: 10px; }
+  .l5-root .l5-dialog-avatar,
+  .l5-root .l5-dialog-avatar img,
+  .l5-root .l5-dialog-avatar .l5-actor-fallback { width: 66px; height: 66px; }
+}
+
+/* Dialogue scene: box on top, characters standing below */
+.l5-root.is-story .l5-bg-img { filter: blur(7px) brightness(0.55); transform: scale(1.04); }
+.l5-root.is-story .l5-scanlines { display: none; }
+.l5-root .l5-stage { position: fixed; inset: 0; z-index: 20; overflow: hidden; cursor: pointer; }
+.l5-root .l5-talk {
+  position: absolute; top: 4vh; left: 50%; transform: translateX(-50%);
+  width: min(1024px, calc(100% - 24px)); min-height: 150px;
+  display: flex; align-items: center; gap: 20px; padding: 12px 64px 12px 22px;
+  background: rgba(14, 24, 30, 0.94); border: 1px solid rgba(216, 169, 90, 0.8);
+  border-radius: 75px 16px 16px 75px;
+  font-family: "L5 Inter", "Inter", system-ui, sans-serif; color: #efe6cf;
+}
+.l5-root .l5-talk-avatar, .l5-root .l5-talk-avatar > * {
+  flex: none; width: 122px; height: 122px; border-radius: 50%;
+}
+.l5-root .l5-talk-avatar > * {
+  display: block; object-fit: cover; border: 2px solid #d8a95a; background: #22323a; filter: none;
+}
+.l5-root .l5-talk h2 { margin: 0; font-size: 22px; line-height: 28px; }
+.l5-root .l5-talk p { margin: 0; font-size: 21px; font-weight: 600; line-height: 27px; }
+.l5-root .l5-talk:not(.has-portrait) { padding-left: 56px; }
+.l5-root .l5-talk-next { position: absolute; right: 26px; top: 50%; transform: translateY(-50%); }
+
+.l5-root .l5-sprite { position: absolute; bottom: 2vh; height: min(62vh, 620px); width: auto; transition: filter 0.3s; }
+.l5-root .l5-sprite.is-left { left: 14%; }
+.l5-root .l5-sprite.is-right { right: 14%; }
+.l5-root .l5-stage .is-quiet { filter: brightness(0.6); }
+
+@media (max-width: 620px) {
+  .l5-root .l5-talk { gap: 12px; padding: 12px 30px 12px 10px; border-radius: 40px 14px 14px 40px; }
+  .l5-root .l5-talk-avatar, .l5-root .l5-talk-avatar > * { width: 68px; height: 68px; }
+  .l5-root .l5-talk:not(.has-portrait) { padding-left: 22px; }
+  .l5-root .l5-talk h2 { font-size: 17px; line-height: 22px; }
+  .l5-root .l5-talk p { font-size: 15px; line-height: 21px; }
+  .l5-root .l5-talk-next { right: 12px; }
+  .l5-root .l5-sprite { height: 52vh; }
+  .l5-root .l5-sprite.is-left { left: 4%; }
+  .l5-root .l5-sprite.is-right { right: 4%; }
+  }

@@ -1,0 +1,23 @@
+Backend test scope • the-isle-of-secrets-main.zip
+
+.NET 10.0.405 on Linux. Release publish passed.
+Chromium opened Swagger UI, listed 14 operations and successfully sent
+GET /api/Level/enter/1 via the number field for Lara (HTTP 200).
+
+SQLite development run with the shipped source
+- Tested isolation between Ethan and Lara, character selection, intro,
+  duplicate checkpoint writes, failed attempts, inventory, evidence, hints,
+  resume, out-of-order and incomplete-level rejection.
+- Level 1 and 2 answer tests passed.
+- Level 3 and 4 used constructed checkpoint sequences. Incomplete
+  prerequisites and changing seed were rejected.
+- An invalid Level 5 submission did not unlock the following level.
+
+Separate temporary build with synthetic answer fixtures
+- Tested correct and incorrect submissions for stages in Levels 5–8,
+  100 percent completion, final unlock and resume.
+- The distributed project uses the supplied game verification values.
+  Actual winning answers for Levels 5–8 have not been tested.
+
+Not executed: Windows launch, SQL Server connection,
+full game playthrough or public deployment.

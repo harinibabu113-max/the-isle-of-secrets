@@ -19,9 +19,7 @@ export default function ExpeditionMap({
   game,
   onSave,
   onBack,
-  onComplete,
   onEnterLevel,
-  adminReview = false,
   selectedLevel,
   onSelectLevel,
   statusNote,
@@ -38,10 +36,8 @@ export default function ExpeditionMap({
   const [name, , , about] = PLACES[pick - 1];
   const levelEntry = getLevelEntry(pick);
 
-  // Admin can access every level. Players follow normal progression.
-  const open = adminReview || game.unlocked.includes(pick);
+  const open = game.unlocked.includes(pick);
 
-  const testing = window.location.hash === "#test";
 
   const handleEnterLocation = () => {
     if (!open) return;
@@ -62,21 +58,16 @@ export default function ExpeditionMap({
           <h1>The Isle of Secrets</h1>
           <h2>Expedition Map</h2>
           <p>
-            Choose a gold marker. Playing as {adminReview ? (game.hero || "Admin") : game.hero}.
+            Choose a gold marker. Playing as {game.hero}.
           </p>
-          {adminReview && <strong>ADMIN REVIEW MODE</strong>}
         </div>
 
         <nav>
           <span role="status">{note}</span>
 
           <button
-            onClick={() => {
-              if (adminReview) {
-                setNote("Saving is disabled in Admin Review Mode");
-                return;
-              }
-              setNote(onSave() ? "Expedition saved" : "Saving is blocked in this browser");
+            onClick={async () => {
+              setNote(await onSave() ? "Expedition saved" : "Check the game server");
             }}
           >
             Save Expedition
@@ -96,8 +87,7 @@ export default function ExpeditionMap({
             </svg>
 
             {PLACES.map(([label, x, y], i) => {
-              // Admin sees all markers unlocked.
-              const unlocked = adminReview || game.unlocked.includes(i + 1);
+              const unlocked = game.unlocked.includes(i + 1);
 
               return (
                 <button
@@ -130,7 +120,7 @@ export default function ExpeditionMap({
               {game.completed.includes(pick)
                 ? "Completed"
                 : open
-                  ? adminReview ? "Admin Access" : "Unlocked"
+                  ? "Unlocked"
                   : "Locked"}
             </strong>
           </p>
@@ -141,12 +131,6 @@ export default function ExpeditionMap({
             </button>
           ) : (
             <p>This location is locked. Complete Level {pick - 1} first.</p>
-          )}
-
-          {open && testing && (
-            <button onClick={() => onComplete(pick)}>
-              Mark complete (test)
-            </button>
           )}
 
           <p>{note}</p>

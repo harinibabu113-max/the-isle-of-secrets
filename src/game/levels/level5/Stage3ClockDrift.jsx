@@ -124,7 +124,10 @@ export function Stage3KeypadWindow({ onSubmit, checking, feedback }) {
       <div className="l5-request-strip">
         <strong>{STAGE3_CLOCK_LABEL}</strong>
       </div>
-      <p className="l5-win-lead">{STAGE3_INSTRUCTION}</p>
+      <p className="l5-win-lead">
+        TASK : FIND THE CORRECT TOKEN CODE FOR THE BREACHED ACCOUNT <br></br>
+        {STAGE3_INSTRUCTION}
+      </p>
       <label htmlFor="l5-s3-key" className="l5-field-label">
         TOKEN CODE FOR THE STAGE 1 ACCOUNT
       </label>

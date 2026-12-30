@@ -1,6 +1,12 @@
+import * as cloud from "../../landing/expedition.js";
 import { useRef, useState } from "react";
 import "./level1.css";
-import heroProfile from "./hero-profile.png";
+import { DialogueBox, useDialogue } from "../../shared/Dialogue.jsx";
+import arthurProfile from "../../landing/assets/arthur.png";
+import liamProfile from "../../landing/assets/liam.png";
+import mayaProfile from "../../landing/assets/maya.png";
+import ethanProfile from "../../landing/assets/ethan.png";
+import laraProfile from "../../landing/assets/lara.png";
 
 /**
  * Level 1 — Landing Shore (The Treasure Hunt Begins)
@@ -48,10 +54,63 @@ const CHEST_TOKENS = ["B2", "SOUTH", "ANCHOR", "HARBOR", "D4", "NORTH"];
 
 const MAX_HINTS = 3;
 
+const L1_DIALOGUE = {
+  scene1: [
+    ["Liam", "Finally! After all those days of searching, we're actually here!"],
+    ["Maya", "This island looks nothing like the pictures we found. Are we sure this is the right place?"],
+    ["Arthur", "According to the old expedition records, this is where the treasure was last reported."],
+    ["hero", "Then let's stop wasting time. The sooner we find the clues, the sooner we'll find the treasure."],
+    ["Liam", "Hold on! There's something written on this old letter."],
+    ["Maya", "It looks like an ordinary letter. I don't see anything special."],
+    ["Arthur", "Sometimes, the most important information isn't visible at first glance."],
+    ["hero", "Let's examine it carefully."],
+  ],
+  p1Before: [
+    ["Liam", "There's something unusual about this letter. Maybe we're overlooking something."],
+    ["Maya", "What if the message isn't actually written on the surface?"],
+    ["Arthur", "Investigate it. There may be more to this letter than meets the eye."],
+  ],
+  p1After: [
+    ["hero", "I found it! There's a hidden message!"],
+    ["Liam", "Brilliant! It points us towards another location."],
+    ["Maya", "Looks like our journey is just getting started."],
+  ],
+  p2Before: [
+    ["Arthur", "This map seems incomplete. There are some strange markings around it."],
+    ["Liam", "Maybe they're coordinates?"],
+    ["Maya", "But how do we know which direction to follow?"],
+    ["hero", "Let's connect the markings and figure out where they lead."],
+  ],
+  p2After: [
+    ["hero", "I've got the coordinates!"],
+    ["Liam", "That's our next destination. Let's move!"],
+    ["Arthur", "Good work. But don't assume everything ahead will be this simple."],
+  ],
+  p3Before: [
+    ["Maya", "Wait! There's a chest buried beneath these old stones."],
+    ["Liam", "Finally! The treasure!"],
+    ["Arthur", "Don't get excited yet. It's locked."],
+    ["hero", "We've collected enough clues. There must be a way to open it."],
+  ],
+  p3After: [
+    ["hero", "It's open!"],
+    ["Liam", "But... there's no treasure inside?"],
+    ["Maya", "There's a document. Look at the symbol on it."],
+    ["Arthur", "This isn't a treasure record. It's pointing towards another place."],
+    ["hero", "Then that's where we're going next."],
+  ],
+  complete: [
+    ["Liam", "Well, that was unexpected!"],
+    ["Maya", "We came looking for treasure, but all we've found are more questions."],
+    ["Arthur", "Perhaps the treasure isn't as simple as we imagined."],
+    ["hero", "Whatever it is, we're going to find it."],
+  ],
+};
+
 const HINTS = {
   1: "Turn on the UV Lamp and read the glowing first letter of each indented line from top to bottom.",
   2: "Look at Photo 4 (12:15 PM) for an item meant for darkness. On the grid: C1 → 1 North (B1) → 3 East (B4) → 2 South.",
-  3: "Photo 4's tally 'III' means shift back by 3 to decode DQFKRU, then place your three verified clues from Puzzles 1, 2, and 3 into the chest.",
+  3: "Photo 4's tally '-1' means reduce the photo number by 1 to decode DQFKRU, then place your three verified clues from Puzzles 1, 2, and 3 into the chest.",
 };
 
 function decodeCaesar(text, shift) {
@@ -286,6 +345,14 @@ function ChestSvg({ open }) {
 
 /* FRONT PAGE: title screen shown before the puzzles */
 function IntroScreen({ hero, onStart, onBack }) {
+  const heroProfile = hero === "Lara" ? laraProfile : ethanProfile;
+
+  const characters = [
+    { name: "Arthur", image: arthurProfile },
+    { name: "Liam", image: liamProfile },
+    { name: "Maya", image: mayaProfile },
+    { name: hero || "Ethan", image: heroProfile },
+  ];
   return (
     <main className="l1-intro" aria-labelledby="l1-intro-title">
       <div className="l1-intro-inner">
@@ -297,11 +364,15 @@ function IntroScreen({ hero, onStart, onBack }) {
           A cloudy beach where an old expedition crate waits.
         </p>
 
-        <div className="l1-intro-portrait">
-          <img
-            src={heroProfile}
-            alt={hero ? `${hero}, your explorer` : "Your explorer"}
-          />
+        <div className="l1-character-profiles" aria-label="Level 1 characters">
+          {characters.map((character) => (
+            <div className="l1-character-card" key={character.name}>
+              <div className="l1-character-portrait">
+                <img src={character.image} alt={character.name} />
+              </div>
+              <p>{character.name}</p>
+            </div>
+          ))}
         </div>
         {hero && <p className="l1-intro-hero">Playing as {hero}</p>}
 
@@ -317,39 +388,49 @@ function IntroScreen({ hero, onStart, onBack }) {
 }
 
 export default function Level1({ hero, onComplete, onBack }) {
+  const savedState = cloud.checkpoint(1);
+  const resolvedHero = hero === "Lara" ? "Lara" : "Ethan";
+  const dialogue = useDialogue(resolvedHero);
+  const heroProfile = resolvedHero === "Lara" ? laraProfile : ethanProfile;
   // Front page is shown first; "Step inside" starts the puzzles
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useState(savedState.showIntro ?? true);
 
   // Navigation between the 3 major puzzles
-  const [activePuzzle, setActivePuzzle] = useState(1);
+  const [activePuzzle, setActivePuzzle] = useState(savedState.puzzle2Solved ? 3 : savedState.puzzle1Solved ? 2 : savedState.activePuzzle ?? 1);
 
   // Puzzle completion state
-  const [puzzle1Solved, setPuzzle1Solved] = useState(false);
-  const [puzzle2PhotoSolved, setPuzzle2PhotoSolved] = useState(false);
-  const [puzzle2Solved, setPuzzle2Solved] = useState(false);
-  const [puzzle3CaesarSolved, setPuzzle3CaesarSolved] = useState(false);
-  const [puzzle3Solved, setPuzzle3Solved] = useState(false);
+  const [puzzle1Solved, setPuzzle1Solved] = useState(savedState.puzzle1Solved ?? false);
+  const [puzzle2PhotoSolved, setPuzzle2PhotoSolved] = useState(savedState.puzzle2PhotoSolved ?? false);
+  const [puzzle2Solved, setPuzzle2Solved] = useState(savedState.puzzle2Solved ?? false);
+  const [puzzle3CaesarSolved, setPuzzle3CaesarSolved] = useState(savedState.puzzle3CaesarSolved ?? false);
+  const [puzzle3Solved, setPuzzle3Solved] = useState(savedState.puzzle3Solved ?? false);
 
   // Puzzle 1 — The Invisible Message (Steganography)
-  const [letterOpened, setLetterOpened] = useState(false);
-  const [letterView, setLetterView] = useState("plain"); // "plain" | "uv" | "watermark"
+  const [letterOpened, setLetterOpened] = useState(savedState.letterOpened ?? false);
+  const [letterView, setLetterView] = useState(savedState.letterView ?? "plain"); // "plain" | "uv" | "watermark"
   const [p1Input, setP1Input] = useState("");
   const [p1Feedback, setP1Feedback] = useState({ type: "", text: "" });
 
   // Puzzle 2 — The Navigator's Challenge (Photos + 5x5 Grid)
   const [zoomedPhotoId, setZoomedPhotoId] = useState(null);
   const [p2Feedback, setP2Feedback] = useState({ type: "", text: "" });
-  const [selectedCell, setSelectedCell] = useState(null);
+  const [selectedCell, setSelectedCell] = useState(savedState.selectedCell ?? null);
 
   // Puzzle 3 — The Treasure Chest (Caesar Lock + 3-Socket Lock)
-  const [cipherShift, setCipherShift] = useState(0);
+  const [cipherShift, setCipherShift] = useState(savedState.cipherShift ?? 0);
   const [cipherInput, setCipherInput] = useState("");
   const [p3Feedback, setP3Feedback] = useState({ type: "", text: "" });
-  const [sockets, setSockets] = useState({ direction: null, coordinate: null, cipher: null });
+  const [sockets, setSockets] = useState(savedState.sockets ?? { direction: null, coordinate: null, cipher: null });
   const [selectedToken, setSelectedToken] = useState(null);
 
   // Shared 3-hint pool across Level 1
-  const [revealedHints, setRevealedHints] = useState({ 1: false, 2: false, 3: false });
+  const [revealedHints, setRevealedHints] = useState(savedState.revealedHints ?? { 1: false, 2: false, 3: false });
+  cloud.useCheckpoint(1, {hero: hero, showIntro, activePuzzle, puzzle1Solved, puzzle2PhotoSolved, puzzle2Solved, puzzle3CaesarSolved, puzzle3Solved, letterOpened, letterView, selectedCell, cipherShift, sockets, revealedHints}, {
+    hintsUsed:Object.values(revealedHints).filter(Boolean).length,
+    inventory:letterOpened?[{itemName:"Letter"}]:[],
+    evidence:[puzzle1Solved&&"Direction",puzzle2Solved&&"Coordinate",puzzle3CaesarSolved&&"Cipher key"].filter(Boolean).map(evidenceName=>({evidenceName}))
+  });
+
 
   // Ensure onComplete fires only once
   const completionFiredRef = useRef(false);
@@ -383,12 +464,17 @@ export default function Level1({ hero, onComplete, onBack }) {
       });
       return;
     }
+    cloud.attempt(1,"letter",cleaned,cleaned === "NORTH");
     if (cleaned === "NORTH") {
       setPuzzle1Solved(true);
       setP1Feedback({
         type: "success",
         text: "Verified: NORTH. Clue logged — proceed to Puzzle 2 to investigate the expedition photographs.",
       });
+      dialogue.say(
+        [...L1_DIALOGUE.p1After, ...L1_DIALOGUE.p2Before],
+        () => setActivePuzzle(2)
+      );
     } else {
       setP1Feedback({
         type: "error",
@@ -425,12 +511,17 @@ export default function Level1({ hero, onComplete, onBack }) {
   // --- Puzzle 2b Grid Map Validation ---
   const handleInspectCoordinate = () => {
     if (!puzzle2PhotoSolved || !selectedCell) return;
+    cloud.attempt(1,"photo",selectedCell,selectedCell === TARGET_CELL);
     if (selectedCell === TARGET_CELL) {
       setPuzzle2Solved(true);
       setP2Feedback({
         type: "success",
         text: "Coordinate D4 confirmed! Route traced: C1 → B1 → B4 → D4. You unearthed an encrypted brass plate (DQFKRU).",
       });
+      dialogue.say(
+        [...L1_DIALOGUE.p2After, ...L1_DIALOGUE.p3Before],
+        () => setActivePuzzle(3)
+      );
     } else {
       setP2Feedback({
         type: "error",
@@ -489,13 +580,17 @@ export default function Level1({ hero, onComplete, onBack }) {
       (s) => sockets[s.id] === s.expected
     ).length;
 
+    cloud.attempt(1,"chest",[sockets.direction,sockets.coordinate,sockets.cipher].join("|"),alignedCount === 3);
     if (alignedCount === 3) {
       setPuzzle3Solved(true);
       setP3Feedback({
         type: "success",
         text: "The three tumblers align and the treasure chest springs open! Level 1 complete.",
       });
-      triggerComplete();
+      dialogue.say(
+        [...L1_DIALOGUE.p3After, ...L1_DIALOGUE.complete],
+        () => triggerComplete()
+      );
     } else {
       setP3Feedback({
         type: "error",
@@ -521,8 +616,11 @@ export default function Level1({ hero, onComplete, onBack }) {
   if (showIntro) {
     return (
       <IntroScreen
-        hero={hero}
-        onStart={() => setShowIntro(false)}
+        hero={resolvedHero}
+        onStart={() => {
+          setShowIntro(false);
+          dialogue.say([...L1_DIALOGUE.scene1, ...L1_DIALOGUE.p1Before]);
+        }}
         onBack={onBack}
       />
     );
@@ -530,6 +628,11 @@ export default function Level1({ hero, onComplete, onBack }) {
 
   return (
     <main className="l1-container" aria-labelledby="l1-title">
+      {dialogue.line && (
+        <div className="l1-dialogue-overlay">
+          <DialogueBox dialogue={dialogue} />
+        </div>
+      )}
       <header className="l1-header">
         <div className="l1-heading">
           <p className="l1-kicker">Level 1 · The Treasure Hunt Begins</p>
@@ -797,7 +900,7 @@ export default function Level1({ hero, onComplete, onBack }) {
                       <div>
                         <p className="l1-slot-label">Hidden Card Behind Photo 4</p>
                         <p className="l1-direction-text">
-                          Start at <strong>C1</strong>. Follow Puzzle 1&apos;s direction (<strong>1 square</strong>), then move <strong>3 squares East</strong>, then <strong>2 squares South</strong>.
+                          Start at <strong>C1</strong>. Follow Puzzle 1&apos;s direction (<strong>1 square North</strong>), then move <strong>3 squares East</strong>, then <strong>2 squares South</strong>.
                         </p>
                       </div>
                       <div className="l1-compass" aria-label="Compass directions">
@@ -883,7 +986,7 @@ export default function Level1({ hero, onComplete, onBack }) {
                         ))}
                       </div>
                       <p className="l1-stage-muted">
-                        Photo 4 Tally Mark: <strong>III</strong>
+                        Photo 4 Tally Mark: <strong>-1</strong>
                       </p>
                     </div>
 

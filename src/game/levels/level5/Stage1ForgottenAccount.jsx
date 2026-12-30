@@ -287,7 +287,8 @@ export function Stage1KeypadWindow({ onSubmit, checking, feedback }) {
   };
   return (
     <form className="l5-win-body l5-keypad-form" onSubmit={submit}>
-      <p className="l5-win-lead">
+      <p className="l5-win-lead"> 
+        TASK : FIND THE BREACHED USER ACCOUNT <br></br>
         Cross-check the Access Log, Maintenance Windows, and Restore Tickets.
         Enter the username responsible for the policy breach.
       </p>

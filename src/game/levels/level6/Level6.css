@@ -342,26 +342,103 @@
 .l6-map-fragment { width: min(360px, 90vw); height: auto; }
 
 .l6-dialog-terminal {
+  width: min(820px, 100%);
+  margin: 0 auto;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  text-align: left;
+  background: #0c161ce8;
+  border: 1px solid #c9a45c;
+  border-radius: 14px;
+  padding: 12px 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+  font-family: Inter, system-ui, sans-serif;
+  color: #f1e6cc;
+}
+
+.l6-dialog-terminal.has-portrait {
+  border-radius: 60px 14px 14px 60px;
+  padding-left: 12px;
+}
+
+.l6-dialog-face {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #e0a860;
+  background: #22323a;
+  flex: none;
+  display: block;
+}
+
+.l6-dialog-face img {
   width: 100%;
-  background: rgba(12, 15, 17, 0.92);
-  border: 1px solid var(--l6-gold);
-  border-radius: 8px;
-  padding: 18px 22px;
-  box-shadow: 0 0 24px rgba(216, 177, 90, 0.15), 0 18px 40px rgba(0, 0, 0, 0.65);
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transform: scale(1.5);
+  transform-origin: top;
+}
+
+.l6-dialog-content {
+  flex: 1;
+  min-width: 0;
 }
 
 .l6-dialog-head {
   display: flex;
   justify-content: space-between;
-  color: var(--l6-gold);
-  border-bottom: 1px solid var(--l6-border);
-  padding-bottom: 6px;
-  margin-bottom: 12px;
+  align-items: center;
+  color: #efd9a8;
+  border-bottom: 1px solid rgba(201, 164, 92, 0.35);
+  padding-bottom: 4px;
+  margin-bottom: 8px;
 }
 
-.l6-dialog-head h2 { font-size: 14px; letter-spacing: 0.1em; }
-.l6-dialog-text { margin: 0 0 18px; font-size: 15px; min-height: 48px; color: #f1ecdf; }
-.l6-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.l6-dialog-head h2 {
+  font-family: Cinzel, Georgia, serif;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  color: #efd9a8;
+}
+
+.l6-dialog-head span {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.l6-dialog-text {
+  margin: 0 0 12px;
+  font-size: 17px;
+  line-height: 1.5;
+  min-height: 44px;
+  color: #f1e6cc;
+}
+
+.l6-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 700px) {
+  .l6-dialog-terminal.has-portrait {
+    border-radius: 14px;
+    gap: 10px;
+  }
+
+  .l6-dialog-face {
+    width: 64px;
+    height: 64px;
+  }
+
+  .l6-dialog-text {
+    font-size: 15px;
+  }
+}
 
 /* Scene & Hotspots */
 .l6-scene {
@@ -865,3 +942,112 @@
 .l6-cast-fallback { width: 96px; height: 96px; border-radius: 50%; border: 2px solid #d8b15a; background: #2b3a36; display: flex; align-items: center; justify-content: center; color: #efe6cf; font-size: 36px; }
 .l6-cast-name { margin: 0; font-size: 16px; letter-spacing: 0.06em; color: #efe6cf; }
 .l6-cast-go { margin-top: 8px; }
+
+/* Level 6 - selected protagonist profile */
+.l6-root .l6-cast-box {
+  width: min(650px, 95%);
+  padding: 40px 30px;
+  gap: 18px;
+  background: rgba(8, 15, 13, 0.90);
+  border: 1px solid #d8b15a;
+  border-radius: 20px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.55);
+}
+
+.l6-root .l6-cast-hero {
+  width: 145px !important;
+  height: 145px !important;
+  max-width: none !important;
+  object-fit: cover;
+  object-position: center 8%;
+  border: 3px solid #d8b15a;
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px rgba(216, 177, 90, 0.15);
+  filter: none;
+  margin-top: 12px;
+}
+
+.l6-root .l6-cast-name {
+  font-size: 17px;
+  font-weight: 600;
+  color: #efe6cf;
+}
+
+@media (max-width: 520px) {
+  .l6-root .l6-cast-box {
+    padding: 28px 18px;
+  }
+
+  .l6-root .l6-cast-hero {
+    width: 115px !important;
+    height: 115px !important;
+  }
+}
+/* Focus on Ethan's face in the Level 6 profile */
+.l6-root .l6-cast-hero {
+  width: 145px !important;
+  height: 145px !important;
+  max-width: none !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+  border: 3px solid #d8b15a;
+  border-radius: 50%;
+  filter: none;
+  transform: none;
+}
+
+/* Back to Map button under GO IN on the entry screen */
+.l6-root .l6-cast-back { margin-top: 6px; padding: 9px 16px; letter-spacing: 0.06em; border-color: #2d453d; color: #e3ede7; }
+.l6-root .l6-cast-back:hover { border-color: #d8b15a; color: #d8b15a; }
+
+/* Dialogue scene (matches Level 5): box on top, protagonist in the recording room */
+.l6-root .l6-room { position: fixed; inset: 0; width: 100%; height: 100%; }
+.l6-root .l6-room-reel { transform-box: fill-box; transform-origin: center; animation: l6-spin 6s linear infinite; }
+.l6-root .l6-room-door { transform-box: fill-box; transform-origin: left; transform: scaleX(0.16); }
+.l6-root .is-entering .l6-room-door { animation: l6-door 1s ease-out both; }
+.l6-root .l6-room-dust { opacity: 0.5; animation: l6-dust 9s ease-in-out infinite; }
+.l6-root .l6-stage { position: fixed; inset: 0; z-index: 20; overflow: hidden; cursor: pointer; }
+.l6-root .l6-walker { position: absolute; left: 14%; bottom: 2vh; height: min(62vh, 620px); transform-origin: bottom center; }
+.l6-root .l6-walker img { display: block; height: 100%; width: auto; }
+.l6-root .l6-walker img + img, .l6-root .l6-walker img + img + img { position: absolute; top: 0; left: 0; }
+.l6-root .l6-walker img:nth-child(1) { clip-path: inset(52% 50% 0 0); }
+.l6-root .l6-walker img:nth-child(2) { clip-path: inset(52% 0 0 50%); }
+.l6-root .l6-walker img:nth-child(3) { clip-path: inset(0 0 46% 0); }
+.l6-root .is-entering .l6-walker { animation: l6-walk-in 3.6s linear both; }
+.l6-root .is-entering .l6-walker img:nth-child(1) { animation: l6-step 0.72s ease-in-out 5; }
+.l6-root .is-entering .l6-walker img:nth-child(2) { animation: l6-step 0.72s ease-in-out 0.36s 4; }
+.l6-root .is-entering .l6-walker img:nth-child(3) { animation: l6-bob 0.36s ease-in-out 10; }
+@keyframes l6-walk-in {
+  0% { left: 21%; bottom: 28vh; transform: scale(0.55); filter: brightness(0.25); opacity: 0; }
+  12% { opacity: 1; }
+  100% { left: 14%; bottom: 2vh; transform: scale(1); filter: brightness(1); }
+}
+@keyframes l6-step { 25% { transform: translateY(-2.4%); } 50%, 100% { transform: none; } }
+@keyframes l6-bob { 50% { transform: translateY(-0.7%); } }
+@keyframes l6-door { from { transform: scaleX(1); } to { transform: scaleX(0.16); } }
+@keyframes l6-spin { to { transform: rotate(360deg); } }
+@keyframes l6-dust { 50% { transform: translate(14px, -26px); opacity: 0.15; } }
+
+.l6-root .l6-talk {
+  position: absolute; top: 4vh; left: 50%; transform: translateX(-50%);
+  width: min(1024px, calc(100% - 24px)); min-height: 150px;
+  display: flex; align-items: center; gap: 20px; padding: 12px 64px 12px 22px;
+  background: rgba(14, 24, 30, 0.94); border: 1px solid rgba(216, 169, 90, 0.8);
+  border-radius: 75px 16px 16px 75px;
+  font-family: "L6 Inter", "Inter", system-ui, sans-serif; color: #efe6cf;
+}
+.l6-root .l6-talk img { flex: none; width: 122px; height: 122px; border-radius: 50%; object-fit: cover; border: 2px solid #d8a95a; background: #22323a; }
+.l6-root .l6-talk h2 { font-size: 22px; line-height: 28px; }
+.l6-root .l6-talk p { margin: 0; font-size: 21px; font-weight: 600; line-height: 27px; }
+.l6-root .l6-talk:not(.has-portrait) { padding-left: 56px; }
+.l6-root .l6-talk-next { position: absolute; right: 26px; }
+
+@media (max-width: 620px) {
+  .l6-root .l6-talk { gap: 12px; padding: 12px 30px 12px 10px; border-radius: 40px 14px 14px 40px; }
+  .l6-root .l6-talk img { width: 68px; height: 68px; }
+  .l6-root .l6-talk:not(.has-portrait) { padding-left: 22px; }
+  .l6-root .l6-talk h2 { font-size: 17px; }
+  .l6-root .l6-talk p { font-size: 15px; line-height: 21px; }
+  .l6-root .l6-talk-next { right: 12px; }
+  .l6-root .l6-walker { height: 52vh; left: 4%; }
+}

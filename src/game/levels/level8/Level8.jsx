@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import * as cloud from "../../landing/expedition.js";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./Level8.css";
 import { check } from "./check";
 import Ending from "./Ending";
@@ -31,7 +32,7 @@ function useLock() {
 }
 function Hints({ n }) {
   const [k, setK] = useState(0);
-  return <div className="l8-hint"><button disabled={k === 3} onClick={() => setK(k + 1)}>Hint {k}/3</button>{HINTS[n].slice(0, k).map((h) => <p key={h}>{h}</p>)}</div>;
+  return <div className="l8-hint"><button disabled={k === 3} onClick={() => {setK(k + 1);cloud.hint(8,n,k+1)}}>Hint {k}/3</button>{HINTS[n].slice(0, k).map((h) => <p key={h}>{h}</p>)}</div>;
 }
 function Desk({ items }) {
   const [zoom, setZoom] = useState(null);
@@ -86,31 +87,85 @@ function Access({ onPass }) {
 }
 
 export default function Level8({ game, onComplete, onExit }) {
+  const savedState = cloud.checkpoint(8);
   const hero = game?.hero || "Ethan";
   const face = hero === "Lara" ? lara : ethan;
-  const [scene, setScene] = useState("chapter");
-  const [line, setLine] = useState(0);
+  const [scene, setScene] = useState(savedState.scene === "door" ? "auth" : savedState.scene ?? "chapter");
+  const [line, setLine] = useState(savedState.line ?? 0);
   const [identity, setIdentity] = useState("");
-  const go = (s) => { setLine(0); setScene(s); };
-  const [drawer, setDrawer] = useState(false);
+  const talkTimerRef = useRef(null);
+  const talkTokenRef = useRef(0);
+  const clearTalkTimer = useCallback(() => {
+    if (talkTimerRef.current !== null) {
+      clearTimeout(talkTimerRef.current);
+      talkTimerRef.current = null;
+    }
+  }, []);
+  const go = (s) => { clearTalkTimer(); talkTokenRef.current += 1; setLine(0); setScene(s); };
+  const [drawer, setDrawer] = useState(savedState.drawer ?? false);
+  cloud.useCheckpoint(8, {hero: hero, scene, line, drawer}, {evidence:["mid1","p2","mid2","p3","pre","auth","door"].includes(scene)?[{evidenceName:"Staff record"}]:[]});
   const clues = [["e5", e5], ["e2", e2], ["e9", e9], ["e11", e11], ["e4", hero === "Lara" ? e4l : e4e], ["e6", e6], ["e1", e1], ["e10", e10], ["e8", e8], ["e3", e3], ["e7", e7]];
   const talk = TALK[scene];
   const who = talk && (talk[line][0] === "ME" ? hero : talk[line][0]);
+
+  useEffect(() => {
+    clearTalkTimer();
+    if (!talk || line >= talk.length - 1) return undefined;
+    const myToken = ++talkTokenRef.current;
+    talkTimerRef.current = setTimeout(() => {
+      talkTimerRef.current = null;
+      if (talkTokenRef.current !== myToken) return;
+      talkTokenRef.current += 1;
+      setLine((l) => Math.min(l + 1, talk.length - 1));
+    }, 5500);
+    return clearTalkTimer;
+  }, [talk, line, clearTalkTimer]);
+
+  useEffect(() => clearTalkTimer, [clearTalkTimer]);
+
+  const handleTalkNext = () => {
+    clearTalkTimer();
+    talkTokenRef.current += 1;
+    if (line < talk.length - 1) setLine((l) => l + 1);
+    else go(NEXT[scene]);
+  };
   const pass = (v) => {
-  setIdentity(v);
-  go("door");
-};
+    setIdentity(v);
+    go("door");
+  };
+
+  // The door checkpoint must be queued by useCheckpoint before completing.
+  const completionSent = useRef(false);
+  useEffect(() => {
+    if (scene !== "door" || completionSent.current) return;
+    completionSent.current = true;
+    onComplete?.(8);
+  }, [scene, onComplete]);
 
   return <main className="l8">
     {scene === "chapter" && <div className="l8-chapter">
       <small>Chapter VIII</small><h1>The Final Expedition</h1><p>One door remains.</p>
-      <span className="l8-face"><img src={face} alt={hero} /></span><b>{hero}</b>
+            <div className="l8-cast">
+        <div className="l8-cast-card">
+          <span className="l8-face">
+            <img src={liam} alt="Liam" />
+          </span>
+          <b>Liam</b>
+        </div>
+
+        <div className="l8-cast-card">
+          <span className="l8-face">
+            <img src={face} alt={hero} />
+          </span>
+          <b>{hero}</b>
+        </div>
+      </div>
       <button onClick={() => go("open")}>Step inside</button><button onClick={onExit}>Back to the map</button>
       
     </div>}
 
     {talk && <div className="l8-scene">
-      <button className="l8-bubble" onClick={() => line < talk.length - 1 ? setLine(line + 1) : go(NEXT[scene])}>
+      <button className="l8-bubble" onClick={handleTalkNext}>
         <span className="l8-face"><img src={who === "Liam" ? liam : face} alt="" /></span><span><b>{who}</b><br />{talk[line][1]}</span><i>▸</i>
       </button>
       <img className={"l8-actor left" + (who === hero ? " talking" : "")} src={face} alt={hero} />
